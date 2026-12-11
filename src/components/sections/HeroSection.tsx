@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { profile } from "../../data/portfolio";
 import { fadeUpLine } from "../../utils/animations";
-import { ArchitectureDiagram, CommandOutput, CommandPrompt, SyntaxChip } from "../primitives";
+import { CommandOutput, CommandPrompt, SyntaxChip } from "../primitives";
 
 export function HeroSection({ onCommand }: { onCommand: (command: string) => void }) {
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -15,9 +15,6 @@ export function HeroSection({ onCommand }: { onCommand: (command: string) => voi
         <Box className="hero-grid">
           <Box>
             <Box className="hero-identity">
-              {photoFailed
-                ? <Box className="profile-photo profile-photo--fallback" role="img" aria-label={`Portrait of ${profile.name}`}>RN</Box>
-                : <img className="profile-photo" src={`${import.meta.env.BASE_URL}${profile.photoUrl}`} alt={`Portrait of ${profile.name}`} onError={() => setPhotoFailed(true)} />}
               <Box className="hero-identity-copy">
                 <Typography className="hero-name">{profile.name}</Typography>
                 <Typography className="hero-role">{profile.role}</Typography>
@@ -27,7 +24,11 @@ export function HeroSection({ onCommand }: { onCommand: (command: string) => voi
             <CommandPrompt command="npx profile --detailed" muted />
             <Typography className="hero-summary">{profile.summary}</Typography>
           </Box>
-          <ArchitectureDiagram />
+          <Box className="hero-photo-wrap">
+            {photoFailed
+              ? <Box className="hero-photo hero-photo--fallback" role="img" aria-label={`Portrait of ${profile.name}`}>RN</Box>
+              : <img className="hero-photo" src={`${import.meta.env.BASE_URL}${profile.photoUrl}`} alt={`Portrait of ${profile.name}`} onError={() => setPhotoFailed(true)} />}
+          </Box>
         </Box>
         <Box className="chip-row hero-chips">{profile.stack.map((item, index) => <SyntaxChip key={item} label={item} tone={index < 2 ? "green" : index < 5 ? "cyan" : "default"} />)}</Box>
         <Box className="hero-actions">
