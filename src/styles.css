@@ -31,10 +31,11 @@ a { color: inherit; }
 .brand-lockup small { display: block; margin-top: 3px; color: var(--muted); font: 12px "DM Mono", monospace; }
 .brand-mark { display: grid; width: 38px; height: 38px; place-content: center; border: 1px solid #2a5147; border-radius: 11px; background: linear-gradient(145deg, #12251f, #101923); font-size: 17px; }
 .brand-mark span { color: var(--green); }
-.site-nav { display: flex; align-items: center; justify-content: center; gap: 5px; margin-left: auto; }
-.site-nav a { padding: 9px 11px; border-bottom: 1px solid transparent; color: #9aa9b5; font: 12px "DM Mono", monospace; text-decoration: none; transition: color .18s, border-color .18s, background .18s; }
+.site-nav { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; margin-left: auto; }
+.site-nav a { position: relative; z-index: 1; padding: 9px 11px; border-bottom: 1px solid transparent; color: #9aa9b5; font: 12px "DM Mono", monospace; text-decoration: none; transition: color .2s ease, background-color .2s ease; }
 .site-nav a:hover { color: var(--text); }
-.site-nav a.active { border-color: var(--green); background: #10221b; color: var(--green); }
+.site-nav a.active { color: var(--green); background: transparent; }
+.site-nav-indicator { position: absolute; bottom: 0; left: 0; height: 100%; border-bottom: 1px solid var(--green); background: #10221b; transition: transform .28s cubic-bezier(.22, 1, .36, 1), width .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease; pointer-events: none; }
 .mode-toggle.MuiButton-root { position: relative; display: flex; min-height: 40px; gap: 8px; padding: 7px 11px; border: 1px solid #377964; background: linear-gradient(120deg, #10271f, #10202a); color: #dff8ec; text-align: left; font: 500 13px "DM Mono", monospace; line-height: 1.15; white-space: nowrap; box-shadow: 0 0 28px #56d39b0a; }
 .mode-toggle.MuiButton-root:hover, .mode-toggle--active.MuiButton-root { border-color: var(--green); background: #142920; }
 .mode-icon { color: var(--green); font-size: 16px; }
@@ -71,13 +72,13 @@ a { color: inherit; }
 .prompt-command--muted { color: #9babba; }
 .command-output { padding: 15px 0 0; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 40%; gap: 28px; align-items: center; }
-.hero-role { margin: 2px 0 11px!important; color: #eaf3f8; font: 500 15px "Space Grotesk", sans-serif!important; }
+.hero-role { margin: 2px 0 11px!important; color: #eaf3f8; font: 500 18px "Space Grotesk", sans-serif!important; }
 .hero-identity { display: flex; align-items: center; gap: 15px; margin-bottom: 13px; }
 .profile-photo { width: 96px; height: 96px; flex: 0 0 auto; border: 1px solid #376078; border-radius: 12px; object-fit: cover; object-position: center 30%; box-shadow: 0 0 24px #67c8e815; }
 .profile-photo--fallback { display: grid; place-items: center; background: #11251e; color: var(--green); font: 600 26px "Space Grotesk", sans-serif; }
 .hero-identity-copy { min-width: 0; }
-.hero-name { margin-bottom: 3px!important; color: var(--text); font: 600 20px "Space Grotesk", sans-serif!important; }
-.hero-identity-copy .hero-role { margin: 0!important; font-size: 13px!important; }
+.hero-name { margin-bottom: 3px!important; color: var(--text); font: 600 30px "Space Grotesk", sans-serif!important; }
+.hero-identity-copy .hero-role { margin: 0!important; font-size: 16px!important; line-height: 1.4; }
 .ascii-title { overflow: hidden; margin: 10px 0 18px; color: #e1edf0; font: 500 clamp(10px, 1.18vw, 15px)/1.34 "DM Mono", monospace; letter-spacing: .04em; white-space: pre; }
 .hero-summary { max-width: 590px; margin: 9px 0 0!important; color: #a4b2be; font: 13px/1.85 "DM Mono", monospace!important; }
 .hero-photo-wrap { position: relative; width: min(100%, 320px); aspect-ratio: 1 / 1; margin: 0 auto; border-radius: 50%; isolation: isolate; animation: hero-float 5.5s ease-in-out infinite; }
@@ -258,9 +259,9 @@ a { color: inherit; }
   .active-tab { max-width: calc(100% - 36px); overflow: hidden; text-overflow: ellipsis; }
   .terminal-content { padding: 18px 13px; }
   .page-intro { margin-bottom: 20px; font-size: 9px; }
-  .hero-role { font-size: 13px!important; }
+  .hero-role { font-size: 15px!important; }
   .profile-photo { width: 76px; height: 76px; }
-  .hero-name { font-size: 18px!important; }
+  .hero-name { font-size: 24px!important; }
   .ascii-title { margin: 11px 0; font-size: clamp(8px, 1.8vw, 11px); }
   .hero-summary { font-size: 11px!important; }
   .hero-chips { gap: 5px; }

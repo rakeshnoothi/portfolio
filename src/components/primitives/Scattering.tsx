@@ -55,7 +55,9 @@ export function Scattering({
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return;
 
+    let cancelled = false;
     let frame = 0;
+    let running = false;
     let particles: Particle[] = [];
     let width = 0;
     let height = 0;
@@ -65,7 +67,6 @@ export function Scattering({
 
     const image = new Image();
     image.decoding = "async";
-    image.src = src;
 
     const parsePos = (pos: string, size: number, drawSize: number) => {
       if (pos === "center") return (size - drawSize) / 2;
@@ -77,6 +78,8 @@ export function Scattering({
     };
 
     const build = () => {
+      if (cancelled || !image.complete || image.naturalWidth === 0) return;
+
       const rect = wrap.getBoundingClientRect();
       width = Math.max(1, Math.round(rect.width));
       height = Math.max(1, Math.round(rect.height));
@@ -131,12 +134,21 @@ export function Scattering({
       particles = next;
     };
 
+    const stop = () => {
+      if (!running) return;
+      running = false;
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
     const render = () => {
+      if (cancelled) return;
       context.clearRect(0, 0, width, height);
 
       const repelRadius = radius ?? Math.max(24, width * 0.08);
       const repelStrength = strength ?? Math.max(5, width * 0.022);
       const size = Math.max(2, Math.round((gap ?? (width > 260 ? 4 : 3)) * 0.75));
+      let maxOffset = 0;
 
       for (const particle of particles) {
         if (hovering) {
@@ -160,10 +172,38 @@ export function Scattering({
         particle.x += particle.vx;
         particle.y += particle.vy;
 
+        const offset = Math.abs(particle.x - particle.homeX) + Math.abs(particle.y - particle.homeY);
+        if (offset > maxOffset) maxOffset = offset;
+
         context.fillStyle = `rgba(${particle.r}, ${particle.g}, ${particle.b}, ${particle.a})`;
         context.fillRect(particle.x, particle.y, size, size);
       }
 
+      // Keep particle view, but stop the RAF loop once fully settled to avoid
+      // permanent CPU/GPU work and unbounded frame scheduling while idle.
+      if (!hovering && maxOffset < 0.2) {
+        context.clearRect(0, 0, width, height);
+        for (const particle of particles) {
+          particle.x = particle.homeX;
+          particle.y = particle.homeY;
+          particle.vx = 0;
+          particle.vy = 0;
+          context.fillStyle = `rgba(${particle.r}, ${particle.g}, ${particle.b}, ${particle.a})`;
+          context.fillRect(particle.x, particle.y, size, size);
+        }
+        running = false;
+        frame = 0;
+        return;
+      }
+
+      frame = window.requestAnimationFrame(render);
+    };
+
+    const start = () => {
+      if (cancelled || running || !image.complete || image.naturalWidth === 0) return;
+      if (particles.length === 0) build();
+      if (particles.length === 0) return;
+      running = true;
       frame = window.requestAnimationFrame(render);
     };
 
@@ -172,39 +212,85 @@ export function Scattering({
       mouse.x = event.clientX - rect.left;
       mouse.y = event.clientY - rect.top;
       hovering = true;
+      start();
     };
 
     const handlePointerLeave = () => {
       hovering = false;
       mouse.x = -9999;
       mouse.y = -9999;
+      // Do not stop immediately: let the current loop settle particles back,
+      // then render() stops itself once fully aligned.
+      start();
     };
 
     image.onload = () => {
+      if (cancelled) return;
       build();
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(render);
+      // Draw the aligned particle image once; do not keep RAF running while idle.
+      context.clearRect(0, 0, width, height);
+      const size = Math.max(2, Math.round((gap ?? (width > 260 ? 4 : 3)) * 0.75));
+      for (const particle of particles) {
+        context.fillStyle = `rgba(${particle.r}, ${particle.g}, ${particle.b}, ${particle.a})`;
+        context.fillRect(particle.x, particle.y, size, size);
+      }
     };
 
     image.onerror = () => {
+      if (cancelled) return;
       setFailed(true);
     };
 
     const resizeObserver = new ResizeObserver(() => {
-      if (image.complete && image.naturalWidth > 0) {
-        build();
+      if (cancelled || !image.complete || image.naturalWidth === 0) return;
+      build();
+      if (!running) {
+        // Redraw static aligned particles after resize.
+        context.clearRect(0, 0, width, height);
+        const size = Math.max(2, Math.round((gap ?? (width > 260 ? 4 : 3)) * 0.75));
+        for (const particle of particles) {
+          particle.x = particle.homeX;
+          particle.y = particle.homeY;
+          particle.vx = 0;
+          particle.vy = 0;
+          context.fillStyle = `rgba(${particle.r}, ${particle.g}, ${particle.b}, ${particle.a})`;
+          context.fillRect(particle.x, particle.y, size, size);
+        }
       }
     });
 
     resizeObserver.observe(wrap);
     wrap.addEventListener("pointermove", handlePointerMove);
     wrap.addEventListener("pointerleave", handlePointerLeave);
+    wrap.addEventListener("pointercancel", handlePointerLeave);
+
+    // If the image is already cached/complete, start immediately.
+    if (image.complete && image.naturalWidth > 0) {
+      build();
+      context.clearRect(0, 0, width, height);
+      const size = Math.max(2, Math.round((gap ?? (width > 260 ? 4 : 3)) * 0.75));
+      for (const particle of particles) {
+        context.fillStyle = `rgba(${particle.r}, ${particle.g}, ${particle.b}, ${particle.a})`;
+        context.fillRect(particle.x, particle.y, size, size);
+      }
+    } else {
+      image.src = src;
+    }
 
     return () => {
-      window.cancelAnimationFrame(frame);
+      cancelled = true;
+      stop();
       resizeObserver.disconnect();
       wrap.removeEventListener("pointermove", handlePointerMove);
       wrap.removeEventListener("pointerleave", handlePointerLeave);
+      wrap.removeEventListener("pointercancel", handlePointerLeave);
+      image.onload = null;
+      image.onerror = null;
+      // Release large per-pixel/particle data.
+      particles = [];
+      context.clearRect(0, 0, width, height);
+      canvas.width = 0;
+      canvas.height = 0;
     };
   }, [src, failed, gap, radius, strength, objectPosition]);
 

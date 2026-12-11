@@ -37,6 +37,10 @@ const terminalSlice = createSlice({
   reducers: {
     addCommand(state, action: PayloadAction<string>) {
       state.history.push(action.payload);
+      // Cap history to prevent unbounded memory growth during long sessions.
+      if (state.history.length > 200) {
+        state.history.splice(0, state.history.length - 200);
+      }
       state.historyIndex = state.history.length;
     },
     setHistoryIndex(state, action: PayloadAction<number>) {

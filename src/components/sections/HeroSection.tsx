@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { profile } from "../../data/portfolio";
 import { fadeUpLine } from "../../utils/animations";
-import { CommandOutput, CommandPrompt, SyntaxChip } from "../primitives";
+import { CommandOutput, CommandPrompt, FlippingText, SyntaxChip } from "../primitives";
 
 export function HeroSection({ onCommand }: { onCommand: (command: string) => void }) {
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -16,8 +16,12 @@ export function HeroSection({ onCommand }: { onCommand: (command: string) => voi
           <Box>
             <Box className="hero-identity">
               <Box className="hero-identity-copy">
-                <Typography className="hero-name">{profile.name}</Typography>
-                <Typography className="hero-role">{profile.role}</Typography>
+                <Typography className="hero-name">
+                  <FlippingText text={profile.name} />
+                </Typography>
+                <Typography className="hero-role">
+                  <FlippingText text={profile.role} />
+                </Typography>
               </Box>
             </Box>
             <pre className="ascii-title" aria-label="Backend">╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮<br />│B│ │A│ │C│ │K│ │E│ │N│ │D│<br />╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯</pre>

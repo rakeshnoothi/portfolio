@@ -1,8 +1,9 @@
 import { Box, Button, ThemeProvider } from "@mui/material";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { MatrixRain, ProjectDialog, TerminalWindow } from "./components";
+import { FlippingText } from "./components/primitives";
 import { InteractiveTerminal } from "./components/terminal";
 import { NotFoundPage, PortfolioPage, ProjectsPage, WritingDetailPage, WritingsPage } from "./pages";
 import { terminalTheme } from "./theme/terminalTheme";
@@ -17,16 +18,48 @@ function PortfolioShell() {
   const { syncRoute } = useTerminal();
   const location = useLocation();
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const [navIndicator, setNavIndicator] = useState({ left: 0, width: 0, opacity: 0 });
 
   useEffect(() => {
     syncRoute(location.pathname);
-    if (location.pathname.startsWith("/writings/")) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
+
+    const sectionRoutes = new Set(["/skills", "/experience", "/contact"]);
+    if (sectionRoutes.has(location.pathname)) {
+      const section = location.pathname.slice(1);
+      const timer = window.setTimeout(() => {
+        document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+      return () => window.clearTimeout(timer);
     }
-    const section = location.pathname.slice(1);
-    if (section) window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+
+    // Dedicated pages should open at the top; avoid smooth-scroll jumps to in-page anchors.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   }, [location.pathname, syncRoute]);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+
+    const update = () => {
+      const active = nav.querySelector<HTMLElement>("a.active");
+      if (!active) {
+        setNavIndicator((current) => ({ ...current, opacity: 0 }));
+        return;
+      }
+      const navRect = nav.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+      setNavIndicator({
+        left: rect.left - navRect.left + nav.scrollLeft,
+        width: rect.width,
+        opacity: 1,
+      });
+    };
+
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [location.pathname]);
 
   return (
     <>
@@ -34,10 +67,11 @@ function PortfolioShell() {
       <Box className="app-shell">
         <Box className="top-controls">
           <Box className="brand-lockup"><span className="brand-mark">RN<span>.</span></span><span>Rakesh Noothi <small>Backend Software Engineer</small></span></Box>
-          <nav className="site-nav" aria-label="Main navigation">
-            <NavLink to="/" end>Home</NavLink>
-            <NavLink to="/projects">Projects</NavLink>
-            <NavLink to="/writings">Writings</NavLink>
+          <nav ref={navRef} className="site-nav" aria-label="Main navigation">
+            <NavLink to="/" end><FlippingText text="Home" /></NavLink>
+            <NavLink to="/projects"><FlippingText text="Projects" /></NavLink>
+            <NavLink to="/writings"><FlippingText text="Writings" /></NavLink>
+            <span className="site-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${navIndicator.left}px)`, width: navIndicator.width, opacity: navIndicator.opacity }} />
           </nav>
           <Button
             className={`mode-toggle ${interactive ? "mode-toggle--active" : ""}`}

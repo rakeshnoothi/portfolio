@@ -7,3 +7,4 @@ export { SyntaxChip } from "./SyntaxChip";
 export { ArchitectureDiagram } from "./ArchitectureDiagram";
 export { ProjectDialog } from "./ProjectDialog";
 export { Scattering } from "./Scattering";
+export { FlippingText } from "./FlippingText";
