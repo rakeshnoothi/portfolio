@@ -1,4 +1,4 @@
-import type { Project, Writing } from "../data/portfolio";
+import type { Experience, Project, Writing } from "../data/portfolio";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -71,7 +71,7 @@ export function loadContentCollection<T>(
 
 export function parseProjectCard(cardPath: string, source: string, markdown: string): Project {
   const card = parseCard(cardPath, source);
-  rejectUnknownFields(card, ["title", "shortDescription", "technologies", "duration"], cardPath);
+  rejectUnknownFields(card, ["title", "summary", "technologies", "duration"], cardPath);
   const slug = getSlug(cardPath);
   const rawTechnologies = card.technologies;
   if (!Array.isArray(rawTechnologies)) {
@@ -92,7 +92,7 @@ export function parseProjectCard(cardPath: string, source: string, markdown: str
     slug,
     filename: getFilename(slug),
     title: requiredString(card, "title", cardPath),
-    shortDescription: requiredString(card, "shortDescription", cardPath),
+    summary: requiredString(card, "summary", cardPath),
     technologies,
     duration: {
       from: requiredString(duration, "from", cardPath),
@@ -104,25 +104,47 @@ export function parseProjectCard(cardPath: string, source: string, markdown: str
 
 export function parseWritingCard(cardPath: string, source: string, markdown: string): Writing {
   const card = parseCard(cardPath, source);
-  rejectUnknownFields(card, ["title", "shortDescription", "postedDate"], cardPath);
+  rejectUnknownFields(card, ["title", "summary", "datePosted"], cardPath);
   const slug = getSlug(cardPath);
-  const postedDate = requiredString(card, "postedDate", cardPath);
-  const dateParts = postedDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const datePosted = requiredString(card, "datePosted", cardPath);
+  const dateParts = datePosted.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!dateParts) {
-    throw new Error(`${cardPath}: "postedDate" must use YYYY-MM-DD format.`);
+    throw new Error(`${cardPath}: "datePosted" must use YYYY-MM-DD format.`);
   }
   const [, year, month, day] = dateParts;
   const parsedDate = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-  if (parsedDate.toISOString().slice(0, 10) !== postedDate) {
-    throw new Error(`${cardPath}: "postedDate" must be a valid calendar date.`);
+  if (parsedDate.toISOString().slice(0, 10) !== datePosted) {
+    throw new Error(`${cardPath}: "datePosted" must be a valid calendar date.`);
   }
 
   return {
     slug,
     filename: getFilename(slug),
     title: requiredString(card, "title", cardPath),
-    shortDescription: requiredString(card, "shortDescription", cardPath),
-    postedDate,
+    summary: requiredString(card, "summary", cardPath),
+    datePosted,
+    content: requiredContent(cardPath.replace(/card\.json$/, "content.md"), markdown),
+  };
+}
+
+export function parseExperienceCard(cardPath: string, source: string, markdown: string): Experience {
+  const card = parseCard(cardPath, source);
+  rejectUnknownFields(card, ["role", "company", "duration", "summary"], cardPath);
+  const slug = getSlug(cardPath);
+  const duration = card.duration;
+  if (!isJsonRecord(duration)) throw new Error(`${cardPath}: "duration" must be an object with "from" and "to" fields.`);
+  rejectUnknownFields(duration, ["from", "to"], `${cardPath} duration`);
+
+  return {
+    slug,
+    filename: getFilename(slug),
+    role: requiredString(card, "role", cardPath),
+    company: requiredString(card, "company", cardPath),
+    duration: {
+      from: requiredString(duration, "from", cardPath),
+      to: requiredString(duration, "to", cardPath),
+    },
+    summary: requiredString(card, "summary", cardPath),
     content: requiredContent(cardPath.replace(/card\.json$/, "content.md"), markdown),
   };
 }

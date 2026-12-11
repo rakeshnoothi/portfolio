@@ -17,9 +17,9 @@ export function WritingsPage() {
           <Box className="writing-archive">
             {writings.map((writing) => (
               <Link className="writing-card" key={writing.slug} to={`/writings/${writing.slug}`}>
-                <Box className="writing-card-meta"><time dateTime={writing.postedDate}>{writing.postedDate}</time><span>{writing.slug}</span></Box>
+                <Box className="writing-card-meta"><time dateTime={writing.datePosted}>{writing.datePosted}</time><span>{writing.slug}</span></Box>
                 <Typography className="writing-card-title">{writing.title}</Typography>
-                <Typography className="writing-card-excerpt">{writing.shortDescription}</Typography>
+                <Typography className="writing-card-excerpt">{writing.summary}</Typography>
                 <span className="writing-open">read article →</span>
               </Link>
             ))}

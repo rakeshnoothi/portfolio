@@ -1,0 +1,3 @@
+- Built and maintained high-throughput Go services for fleet tracking and multi-vendor messaging.
+- Improved production reliability with concurrent processing, Kafka retry/backoff, circuit breakers, and graceful shutdown.
+- Used Prometheus monitoring, debugging, and performance profiling to resolve production issues.

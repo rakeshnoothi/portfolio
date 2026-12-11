@@ -6,7 +6,7 @@ A responsive developer portfolio styled after a dark macOS `zsh` terminal. Brows
 
 - Interactive terminal with command history, Tab completion, and route-aware directories.
 - Portfolio commands including `help`, `ls`, `cd`, `cat`, `open`, `download resume`, `blog`, and `whoami`.
-- Project case studies and technical writing loaded from Markdown and JSON content files.
+- Project case studies, professional experience, and technical writing loaded from Markdown and JSON content files.
 - Dedicated project and writing pages with shareable routes.
 - Responsive layout, animated Matrix-inspired background, and reduced-motion support.
 - Resume download and contact form.
@@ -33,12 +33,16 @@ npm run preview
 
 The production files are generated in `dist/`.
 
-## Adding projects and writings
+## Adding portfolio content
 
-Projects and writings are discovered from their content folders; adding an entry with the existing schema does not require changes to React components.
+Projects, experience entries, and writings are discovered from their content folders; adding an entry with the existing schema does not require changes to React components.
 
 ```text
 projects/<project-slug>/
+  card.json
+  content.md
+
+experience/<experience-slug>/
   card.json
   content.md
 
@@ -47,7 +51,7 @@ writing/<writing-slug>/
   content.md
 ```
 
-Each `card.json` contains the summary and metadata used for the card, while `content.md` holds the full Markdown content. See the [content authoring guide](ai/content-authoring-guide.md) for schemas, examples, validation, and details about when code changes are needed.
+Experience entries appear inline on the home page and do not have a dedicated page or navigation item. Each `card.json` contains the summary and metadata used for display, while `content.md` holds the Markdown details. See the [content authoring guide](ai/content-authoring-guide.md) for schemas, examples, validation, and details about when code changes are needed.
 
 ## Project structure
 
@@ -56,5 +60,5 @@ Each `card.json` contains the summary and metadata used for the card, while `con
 - `src/hooks/` — terminal and Redux hooks.
 - `src/store/` — Redux state.
 - `src/utils/` — command parsing, Markdown validation, and animation variants.
-- `projects/` and `writing/` — data-driven portfolio content.
+- `projects/`, `experience/`, and `writing/` — data-driven portfolio content.
 - `public/` — static assets, including the resume PDF.

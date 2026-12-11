@@ -14,15 +14,15 @@ export function WritingDetailPage() {
     <>
       <Box className="page-intro"><span className="availability-dot" /> WRITING <span className="intro-separator">/</span> {writing.slug}</Box>
       <article className="writing-detail">
-        <Box className="writing-card-meta"><time dateTime={writing.postedDate}>{writing.postedDate}</time></Box>
+        <Box className="writing-card-meta"><time dateTime={writing.datePosted}>{writing.datePosted}</time></Box>
         <Typography className="writing-detail-title">{writing.title}</Typography>
-        <Typography className="writing-card-excerpt">{writing.shortDescription}</Typography>
+        <Typography className="writing-card-excerpt">{writing.summary}</Typography>
         <Box className="markdown-preview writing-detail-content">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{writing.content}</ReactMarkdown>
         </Box>
       </article>
       <Box className="page-bottom">
-        <span>POSTED {writing.postedDate}</span>
+        <span>POSTED {writing.datePosted}</span>
         <Button className="writing-back" component={Link} to="/writings">← writing desk</Button>
       </Box>
     </>

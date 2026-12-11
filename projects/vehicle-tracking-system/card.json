@@ -1,6 +1,6 @@
 {
   "title": "Vehicle Tracking System",
-  "shortDescription": "Real-time fleet platform for monitoring vehicle locations, routes, and incidents across 100,000+ GPS devices.",
+  "summary": "Real-time fleet platform for monitoring vehicle locations, routes, and incidents across 100,000+ GPS devices.",
   "technologies": ["Go", "Kafka", "Redis", "PostgreSQL", "PostGIS", "Prometheus", "Docker"],
   "duration": {
     "from": "July 2025",

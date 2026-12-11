@@ -1,10 +1,10 @@
-import { loadContentCollection, parseProjectCard, parseWritingCard } from "../utils/markdown";
+import { loadContentCollection, parseExperienceCard, parseProjectCard, parseWritingCard } from "../utils/markdown";
 
 export type Project = {
   slug: string;
   filename: string;
   title: string;
-  shortDescription: string;
+  summary: string;
   content: string;
   technologies: string[];
   duration: {
@@ -13,12 +13,25 @@ export type Project = {
   };
 };
 
+export type Experience = {
+  slug: string;
+  filename: string;
+  role: string;
+  company: string;
+  duration: {
+    from: string;
+    to: string;
+  };
+  summary: string;
+  content: string;
+};
+
 export type Writing = {
   slug: string;
   filename: string;
   title: string;
-  shortDescription: string;
-  postedDate: string;
+  summary: string;
+  datePosted: string;
   content: string;
 };
 
@@ -48,22 +61,14 @@ export const skills = [
   { label: "Tools & Practices", items: ["Data Structures & Algorithms", "Networking Fundamentals", "System Design", "Git", "Postman", "Grafana", "Prometheus", "pprof"] },
 ];
 
-export const experience = {
-  role: "Associate Software Developer",
-  company: "Shaurya Technosoft Pvt. Ltd.",
-  dates: "July 2025 – Present",
-  summary: "Backend engineering across vehicle tracking and SMS gateway platforms, collaborating with backend, frontend, and QA teams.",
-  highlights: [
-    "Built and maintained high-throughput Go services for fleet tracking and multi-vendor messaging.",
-    "Improved production reliability with concurrent processing, Kafka retry/backoff, circuit breakers, and graceful shutdown.",
-    "Used Prometheus monitoring, debugging, and performance profiling to resolve production issues.",
-  ],
-};
+const experienceCardFiles = import.meta.glob<string>("/experience/*/card.json", { eager: true, query: "?raw", import: "default" });
+const experienceContentFiles = import.meta.glob<string>("/experience/*/content.md", { eager: true, query: "?raw", import: "default" });
+export const experiences = loadContentCollection(experienceCardFiles, experienceContentFiles, parseExperienceCard);
 
 const writingCardFiles = import.meta.glob<string>("/writing/*/card.json", { eager: true, query: "?raw", import: "default" });
 const writingContentFiles = import.meta.glob<string>("/writing/*/content.md", { eager: true, query: "?raw", import: "default" });
 export const writings = loadContentCollection(writingCardFiles, writingContentFiles, parseWritingCard)
-  .sort((left, right) => right.postedDate.localeCompare(left.postedDate));
+  .sort((left, right) => right.datePosted.localeCompare(left.datePosted));
 
 export const socials = [
   { label: "github.com/rakeshnoothi", href: "https://github.com/rakeshnoothi" },

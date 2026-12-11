@@ -133,10 +133,11 @@ a { color: inherit; }
 .experience-heading { display: flex; justify-content: space-between; gap: 18px; align-items: start; }
 .experience-role { color: #e7edf1; font: 600 13px "Space Grotesk", sans-serif!important; }
 .experience-company { margin-top: 4px!important; color: var(--cyan); font: 10px "DM Mono", monospace!important; }
-.experience-dates { color: var(--green); font: 9px "DM Mono", monospace!important; white-space: nowrap; }
+.experience-duration { color: var(--green); font: 9px "DM Mono", monospace!important; white-space: nowrap; }
 .experience-summary { margin-top: 14px!important; color: #a2b0bb; font: 10px/1.7 "DM Mono", monospace!important; }
-.experience-highlights { display: grid; gap: 8px; margin: 13px 0 0; padding-left: 18px; color: #aab8c2; font: 9px/1.7 "DM Mono", monospace; }
-.experience-highlights li::marker { color: var(--green); }
+.experience-content { margin-top: 13px; color: #aab8c2; font: 9px/1.7 "DM Mono", monospace; }
+.experience-content ul { display: grid; gap: 8px; margin: 0; padding-left: 18px; }
+.experience-content li::marker { color: var(--green); }
 .writing-archive { display: grid; gap: 12px; margin-top: 16px; }
 .writing-card { display: block; padding: 17px; border: 1px solid #293b48; border-radius: 8px; background: #101922; color: inherit; text-decoration: none; transition: border-color .2s, background .2s; }
 .writing-card:hover, .writing-card:focus-visible { border-color: #3d5968; background: #121e28; outline: none; }

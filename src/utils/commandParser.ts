@@ -1,5 +1,5 @@
-import { filesystemEntries, resumeContent } from "../data/filesystem";
-import { experience, profile, projects, skills, socials, writings } from "../data/portfolio";
+import { buildResumeContent, filesystemEntries } from "../data/filesystem";
+import { experiences, profile, projects, skills, socials, writings } from "../data/portfolio";
 
 export type CommandResult = {
   output: string;
@@ -26,6 +26,9 @@ const routeFor = (value: string) => {
   return routes[section];
 };
 
+const formatExperience = (experience: (typeof experiences)[number]) =>
+  `${experience.role} — ${experience.company} (${experience.duration.from} – ${experience.duration.to})\n${experience.summary}\n\n${experience.content}`;
+
 export function parseCommand(raw: string, cwd: string): CommandResult {
   const input = raw.trim();
   if (!input) return { output: "" };
@@ -39,10 +42,11 @@ export function parseCommand(raw: string, cwd: string): CommandResult {
       };
     case "ls":
       if (target.includes("projects")) return { output: projects.map((project) => `${project.slug}/`).join("\n") };
+      if (target.includes("experience")) return { output: experiences.map((experience) => `${experience.slug}/`).join("\n") || "No experience records" };
       if (cwd === "~") return { output: filesystemEntries.join("   ") };
       if (cwd === "projects") return { output: projects.map((project) => `${project.slug}/`).join("\n") };
       if (cwd === "skills") return { output: "skills.json" };
-      if (cwd === "experience") return { output: "experience.md" };
+      if (cwd === "experience") return { output: experiences.map((experience) => `${experience.slug}/`).join("\n") || "No experience records" };
       if (cwd === "writing" || cwd === "writings") return { output: writings.length ? writings.map((writing) => `${writing.slug}/`).join("\n") : "No posts yet" };
       if (cwd === "contact") return { output: "contact.json" };
       return { output: "README.md" };
@@ -59,20 +63,19 @@ export function parseCommand(raw: string, cwd: string): CommandResult {
       if (target === "contact.json" || target === "./contact.json") {
         return { output: JSON.stringify({ name: profile.name, location: profile.location, socials }, null, 2) };
       }
-      if (target === "blog.md" || target === "./blog.md") return { output: writings.length ? writings.map((writing) => `${writing.title}\n${writing.shortDescription}`).join("\n\n") : "No posts published yet. New writing is in progress." };
+      if (target === "blog.md" || target === "./blog.md") return { output: writings.length ? writings.map((writing) => `${writing.title}\n${writing.summary}`).join("\n\n") : "No posts published yet. New writing is in progress." };
       if (target === "resume.pdf" || target === "./resume.pdf") return { output: 'Binary PDF file. Run "download resume" or use the download_resume.pdf button to download it.' };
-      if (target === "experience.md" || target === "./experience.md") {
-        return { output: `${experience.role} — ${experience.company} (${experience.dates})\n${experience.summary}\n\n${experience.highlights.map((item) => `• ${item}`).join("\n")}` };
-      }
-      if (target === "--resume") return { output: resumeContent };
-      if (target === "resume.md" || target === "./resume.md") return { output: resumeContent };
+      if (target === "--resume") return { output: buildResumeContent(experiences) };
+      if (target === "resume.md" || target === "./resume.md") return { output: buildResumeContent(experiences) };
       const normalizedTarget = target
         .replace(/^\.\//, "")
-        .replace(/^(projects|writing)\//, "")
+        .replace(/^(projects|writing|experience)\//, "")
         .replace(/\/content\.md$/, "")
         .replace(/\/$/, "");
       const project = projects.find((item) => item.slug === normalizedTarget || item.filename === target);
       if (project) return { output: `${project.title}\n${project.content}\n\nTechnologies: ${project.technologies.join(" · ")}\nDuration: ${project.duration.from} – ${project.duration.to}` };
+      const experience = experiences.find((item) => item.slug === normalizedTarget || item.filename === target);
+      if (experience) return { output: formatExperience(experience) };
       const writing = writings.find((item) => item.slug === normalizedTarget || item.filename === target);
       if (writing) return { output: `${writing.title}\n\n${writing.content}` };
       return { output: `cat: ${target}: No such file` };
@@ -98,7 +101,7 @@ export function parseCommand(raw: string, cwd: string): CommandResult {
       }
       return { output: target ? `download: unsupported file: ${target}` : 'download: usage: "download resume"' };
     case "blog":
-      return { output: writings.length ? writings.map((writing) => `${writing.postedDate}  ${writing.slug}\n${writing.title}\n${writing.shortDescription}`).join("\n\n") : "No posts published yet. New writing is in progress." };
+      return { output: writings.length ? writings.map((writing) => `${writing.datePosted}  ${writing.slug}\n${writing.title}\n${writing.summary}`).join("\n\n") : "No posts published yet. New writing is in progress." };
     case "pwd":
       return { output: cwd === "~" ? "~/portfolio-site" : `~/portfolio-site/${cwd}` };
     default:
@@ -111,7 +114,7 @@ export function getCompletions(input: string): string[] {
   const [command = "", partial = ""] = trimmed.split(/\s+/);
   if (!trimmed.includes(" ")) return ["help", "ls", "cd", "cat", "open", "download", "whoami", "clear", "pwd", "blog"].filter((item) => item.startsWith(command));
   if (command === "cd") return ["projects", "skills", "experience", "writing", "contact", ".."].filter((item) => item.startsWith(partial));
-  if (command === "cat") return ["skills.json", "contact.json", "experience.md", "blog.md", "resume.md", "resume.pdf", "--resume", ...projects.map((item) => item.slug), ...writings.map((item) => item.slug)].filter((item) => item.startsWith(partial));
+  if (command === "cat") return ["skills.json", "contact.json", "blog.md", "resume.md", "resume.pdf", "--resume", ...projects.map((item) => item.slug), ...experiences.map((item) => item.slug), ...writings.map((item) => item.slug)].filter((item) => item.startsWith(partial));
   if (command === "download") return ["resume", "resume.pdf"].filter((item) => item.startsWith(partial));
   if (command === "open") return projects.map((item) => item.slug).filter((item) => item.startsWith(partial));
   return [];
