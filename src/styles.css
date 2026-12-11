@@ -55,7 +55,6 @@ a { color: inherit; }
 .status-bar { display: flex; min-height: 31px; align-items: center; gap: 10px; padding: 0 17px; border-top: 1px solid var(--border-soft); background: #0a1118; color: var(--muted); font-size: 9px; }
 .status-bar b { color: var(--green); font-weight: 500; }
 .status-session { padding-left: 10px; border-left: 1px solid var(--border); }
-.status-powered { margin-left: auto; color: #718291; }
 .mode-view { min-height: 300px; }
 .page-intro { display: flex; align-items: center; gap: 8px; margin: 0 0 28px; color: #8d9ba9; font-size: 9px; letter-spacing: .15em; }
 .availability-dot, .availability i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px #56d39b80; }
@@ -195,6 +194,7 @@ a { color: inherit; }
 .markdown-preview table { width: 100%; border-collapse: collapse; }
 .markdown-preview th, .markdown-preview td { padding: 6px 8px; border: 1px solid var(--border); text-align: left; }
 .markdown-preview th { color: var(--cyan); }
+.markdown-preview img { display: block; max-width: 100%; height: auto; margin: 14px 0; border: 1px solid var(--border); border-radius: 6px; }
 .project-dialog-meta { display: flex; gap: 18px; margin: 18px 0; color: var(--amber); font-size: 10px; }
 .project-dialog-meta span { color: var(--green); }
 .project-tag { padding: 4px 7px; border: 1px solid #2c4653; border-radius: 4px; color: #94bbc6; font-size: 9px; }
@@ -239,7 +239,6 @@ a { color: inherit; }
   .contact-grid { grid-template-columns: 1fr; gap: 25px; }
   .social-list { display: grid; grid-template-columns: 1fr 1fr; }
   .availability { grid-column: 1 / -1; }
-  .status-powered { display: none; }
 }
 @media (max-width: 520px) {
   .top-controls { align-items: center; }

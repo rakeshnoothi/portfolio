@@ -24,7 +24,6 @@ export function TerminalWindow({ children }: { children: React.ReactNode }) {
       <Box className="status-bar">
         <span><b>➜ dev@portfolio</b> ~</span>
         <span className="status-session">logged in via zsh · session: {time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-        <span className="status-powered">Powered by React · Motion · Redux · MUI</span>
       </Box>
     </Box>
   );

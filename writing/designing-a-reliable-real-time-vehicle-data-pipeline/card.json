@@ -1,5 +1,0 @@
-{
-  "title": "Designing a Reliable Real-Time Vehicle Data Pipeline",
-  "shortDescription": "Lessons from processing live GPS data: separate pipeline stages, make failure paths explicit, and tune geospatial queries with evidence.",
-  "postedDate": "2026-12-11"
-}

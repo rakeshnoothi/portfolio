@@ -26,9 +26,10 @@ A responsive React and TypeScript portfolio for Rakesh Noothi, Backend Software 
 
 ## Development
 
+- Content authoring instructions: [content-authoring-guide.md](./content-authoring-guide.md).
 - Downloadable resume: `public/Rakesh_Noothi_Backend_Engineer.pdf`.
 - Portrait asset: `public/rakesh-noothi-professional-photo.png`.
-- A sample writing entry demonstrates the folder-based card and Markdown format in `writing/designing-a-reliable-real-time-vehicle-data-pipeline/`.
+- Sample writing entries demonstrate the folder-based card and Markdown format: `writing/designing-a-reliable-real-time-vehicle-data-pipeline/` and `writing/what-is-apache-kafka/`.
 - The project archive contains the Vehicle Tracking System and SMS Gateway Platform; Tender Analysis was removed at the user's request.
 - The education and achievements section was removed at the user's request.
 - `npm run dev` starts the Vite development server.
