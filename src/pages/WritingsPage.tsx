@@ -20,7 +20,7 @@ export function WritingsPage() {
                 <Box className="writing-card-meta"><time dateTime={writing.datePosted}>{writing.datePosted}</time><span>{writing.slug}</span></Box>
                 <Typography className="writing-card-title">{writing.title}</Typography>
                 <Typography className="writing-card-excerpt">{writing.summary}</Typography>
-                <span className="writing-open">read article →</span>
+                <span className="writing-open">read →</span>
               </Link>
             ))}
           </Box>
