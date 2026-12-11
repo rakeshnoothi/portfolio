@@ -1,6 +1,6 @@
 import { Box, Button, TextField, Typography } from "@mui/material";
 import { useState } from "react";
-import { socials } from "../../data/portfolio";
+import { profile, socials } from "../../data/portfolio";
 import { submitContact, resetContact } from "../../store/terminalSlice";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { CommandPrompt } from "../primitives";
@@ -60,8 +60,8 @@ export function ContactSection({ onCommand }: { onCommand: (command: string) => 
           </Box>
         </Box>
         <Box className="social-list">
-          {socials.map((social) => <a key={social.label} href={social.href} target={social.href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer"><span>➜</span> {social.label}</a>)}
-          <Typography className="availability"><i /> Available for select advisory work</Typography>
+          {socials.map((social) => <a key={social.label} href={social.href} target={social.href.startsWith("https:") ? "_blank" : undefined} rel={social.href.startsWith("https:") ? "noreferrer" : undefined}><span>➜</span> {social.label}</a>)}
+          <Typography className="availability"><i /> Based in {profile.location}</Typography>
         </Box>
       </Box>
     </section>

@@ -1,16 +1,24 @@
 export const filesystemEntries = [
   "projects/",
   "skills.json",
+  "experience.md",
   "writings/",
-  "personal-work/",
+  "rakesh-noothi-professional-photo.png",
   "contact.sh",
   "resume.md",
+  "Rakesh_Noothi_Backend_Engineer.pdf",
 ];
 
-export const resumeContent = `# Alex Morgan
-Senior Frontend Architect · 15+ years
+export const resumeContent = `# Rakesh Noothi
+Backend Software Engineer | Golang Developer
+Pune, Maharashtra, India · 1+ year of experience
 
-I build resilient React platforms, design systems, and high-performance product experiences.
+Backend engineer building real-time, high-volume production systems.
 
-Core: React · TypeScript · Redux Toolkit · React Router · MUI · Motion
-Focus: Architecture · Accessibility · Design Systems · Performance`;
+Core: Go · Kafka · Redis · PostgreSQL · PostGIS · Go Fiber · REST APIs
+Focus: Microservices · Distributed Systems · Real-Time Data · Reliability
+
+Experience: Associate Software Developer, Shaurya Technosoft Pvt. Ltd. (July 2025 – Present)
+Education: B.Tech. Electrical and Electronics Engineering, Vaagdevi College of Engineering (2020 – 2024)
+
+Download the complete resume: /Rakesh_Noothi_Backend_Engineer.pdf`;

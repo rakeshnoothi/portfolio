@@ -5,9 +5,9 @@ import { fadeUpLine } from "../../utils/animations";
 import { SyntaxChip } from "./SyntaxChip";
 
 function MiniDiagram({ type }: { type: Project["diagram"] }) {
-  const paths = type === "analytics"
+  const paths = type === "gateway"
     ? ["M12 38h28l18-16h28", "M12 38h28l18 16h28", "M58 22v32h36"]
-    : type === "motion"
+    : type === "tender"
       ? ["M12 38h23l18-18h25l18 18", "M35 38l18 18h25l18-18"]
       : ["M12 38h26l18-18h27l16 18", "M38 38l18 18h27l16-18"];
   return (
@@ -31,7 +31,7 @@ export function TerminalCard({ project, onOpen }: { project: Project; onOpen: (s
         <Typography className="project-title">{project.title}</Typography>
         <Typography className="project-description">{project.description}</Typography>
         <Box className="chip-row">{project.tags.map((tag) => <SyntaxChip key={tag} label={tag} />)}</Box>
-        <Box className="project-meta"><span>★ {project.stars}</span><span>{project.metric}</span><button onClick={() => onOpen(project.slug)}>open →</button></Box>
+        <Box className="project-meta"><span>{project.metric}</span><button onClick={() => onOpen(project.slug)}>open →</button></Box>
       </Box>
       <MiniDiagram type={project.diagram} />
     </motion.article>

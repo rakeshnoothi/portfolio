@@ -1,16 +1,14 @@
 import { Box, Button, ThemeProvider } from "@mui/material";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { InteractiveTerminal } from "./components/terminal";
-import { TerminalWindow } from "./components/primitives";
-import { NotFoundPage } from "./pages/NotFoundPage";
-import { PortfolioPage } from "./pages/PortfolioPage";
+import { ProjectDialog, TerminalWindow } from "./components/primitives";
+import { NotFoundPage, PortfolioPage, ProjectsPage, WritingsPage } from "./pages";
 import { terminalTheme } from "./theme/terminalTheme";
 import { useAppDispatch, useAppSelector } from "./hooks/redux";
 import { useTerminal } from "./hooks/useTerminal";
 import { setInteractive } from "./store/terminalSlice";
-import { projects } from "./data/portfolio";
 import "./styles.css";
 
 function PortfolioShell() {
@@ -29,7 +27,12 @@ function PortfolioShell() {
   return (
     <Box className="app-shell">
       <Box className="top-controls">
-        <Box className="brand-lockup"><span className="brand-mark">AM<span>.</span></span><span>Alex Morgan <small>Frontend Architect</small></span></Box>
+        <Box className="brand-lockup"><span className="brand-mark">RN<span>.</span></span><span>Rakesh Noothi <small>Backend Software Engineer</small></span></Box>
+        <nav className="site-nav" aria-label="Main navigation">
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/projects">Projects</NavLink>
+          <NavLink to="/writings">Writings</NavLink>
+        </nav>
         <Button className={`mode-toggle ${interactive ? "mode-toggle--active" : ""}`} onClick={() => dispatch(setInteractive(!interactive))}>
           <span className="mode-icon">&gt;_</span>{interactive ? "Exit Interactive Mode" : "Enter Interactive Mode"}<small>{interactive ? "Return to portfolio" : "Navigate sections as folders"}</small>
         </Button>
@@ -40,28 +43,18 @@ function PortfolioShell() {
             ? <motion.div key="interactive" className="mode-view" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}><InteractiveTerminal onOpenProject={setSelectedProject} /></motion.div>
             : <motion.div key="portfolio" className="mode-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><Routes>
               <Route path="/" element={<PortfolioPage />} />
-              <Route path="/projects" element={<PortfolioPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/writings" element={<WritingsPage />} />
               <Route path="/skills" element={<PortfolioPage />} />
-              <Route path="/writings" element={<PortfolioPage />} />
-              <Route path="/personal" element={<PortfolioPage />} />
+              <Route path="/experience" element={<PortfolioPage />} />
               <Route path="/contact" element={<PortfolioPage />} />
               <Route path="/404" element={<NotFoundPage />} />
               <Route path="*" element={<Navigate to="/404" replace />} />
             </Routes></motion.div>}
         </AnimatePresence>
       </TerminalWindow>
-      {selectedProject && interactive && (
-        <div className="project-overlay" role="dialog" aria-modal="true">
-          <div className="project-overlay-card">
-            <button className="dialog-close" onClick={() => setSelectedProject(null)}>×</button>
-            <span className="file-name">{projects.find((item) => item.slug === selectedProject)?.filename}</span>
-            <h2>{projects.find((item) => item.slug === selectedProject)?.title}</h2>
-            <p>{projects.find((item) => item.slug === selectedProject)?.detail}</p>
-            <Button className="cli-button" onClick={() => setSelectedProject(null)}>close</Button>
-          </div>
-        </div>
-      )}
-      <footer className="outer-footer"><span>MADE WITH INTENTION</span><span>© 2025 ALEX MORGAN</span><a href="mailto:hello@alexmorgan.dev">LET’S BUILD SOMETHING ↗</a></footer>
+      <ProjectDialog slug={interactive ? selectedProject : null} onClose={() => setSelectedProject(null)} />
+      <footer className="outer-footer"><span>BUILT WITH GO & CURIOSITY</span><span>© 2026 RAKESH NOOTHI</span><a href="mailto:rakeshnoothi9@gmail.com">LET’S CONNECT ↗</a></footer>
     </Box>
   );
 }

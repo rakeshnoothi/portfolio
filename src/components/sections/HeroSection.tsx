@@ -11,8 +11,15 @@ export function HeroSection({ onCommand }: { onCommand: (command: string) => voi
       <CommandOutput>
         <Box className="hero-grid">
           <Box>
-            <Typography className="hero-role">{profile.role}<span> · {profile.years} years</span></Typography>
-            <pre className="ascii-title" aria-label="Frontend">╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮<br />│F│ │R│ │O│ │N│ │T│ │E│ │N│ │D│<br />╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯</pre>
+            <Box className="hero-identity">
+              <img className="profile-photo" src={profile.photoUrl} alt={`Portrait of ${profile.name}`} />
+              <Box className="hero-identity-copy">
+                <Typography className="hero-name">{profile.name}</Typography>
+                <Typography className="hero-role">{profile.role}<span> · {profile.years} years</span></Typography>
+                <Typography className="hero-location">{profile.location}</Typography>
+              </Box>
+            </Box>
+            <pre className="ascii-title" aria-label="Backend">╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮<br />│B│ │A│ │C│ │K│ │E│ │N│ │D│<br />╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯</pre>
             <CommandPrompt command="npx profile --detailed" muted />
             <Typography className="hero-summary">{profile.summary}</Typography>
           </Box>
@@ -21,7 +28,8 @@ export function HeroSection({ onCommand }: { onCommand: (command: string) => voi
         <Box className="chip-row hero-chips">{profile.stack.map((item, index) => <SyntaxChip key={item} label={item} tone={index < 2 ? "green" : index < 5 ? "cyan" : "default"} />)}</Box>
         <Box className="hero-actions">
           <Button className="cli-button cli-button--green" onClick={() => onCommand("cd projects")}><span>➜</span> run --view-projects</Button>
-          <Button className="cli-button" onClick={() => onCommand("cat resume.md")}><span>➜</span> cat --resume</Button>
+          <Button className="cli-button" onClick={() => onCommand("cat --resume")}><span>➜</span> cat --resume</Button>
+          <Button className="cli-button cli-button--download" component="a" href={profile.resumeUrl} download="Rakesh_Noothi_Backend_Engineer.pdf"><span>↓</span> download_resume.pdf</Button>
         </Box>
       </CommandOutput>
     </motion.section>
