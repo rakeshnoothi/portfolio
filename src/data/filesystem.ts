@@ -3,10 +3,8 @@ export const filesystemEntries = [
   "skills.json",
   "experience.md",
   "writing/",
-  "rakesh-noothi-professional-photo.png",
-  "contact.sh",
+  "contact.json",
   "resume.md",
-  "Rakesh_Noothi_Backend_Engineer.pdf",
 ];
 
 export const resumeContent = `# Rakesh Noothi
@@ -21,4 +19,4 @@ Focus: Microservices · Distributed Systems · Real-Time Data · Reliability
 Experience: Associate Software Developer, Shaurya Technosoft Pvt. Ltd. (July 2025 – Present)
 Education: B.Tech. Electrical and Electronics Engineering, Vaagdevi College of Engineering (2020 – 2024)
 
-Download the complete resume: /Rakesh_Noothi_Backend_Engineer.pdf`;
+Download the PDF with \`download resume\`.`;

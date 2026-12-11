@@ -31,6 +31,7 @@ export const profile = {
     "Backend Software Engineer focused on Go, real-time data, and high-volume systems. Contributed to a fleet-tracking platform processing live data from 100,000+ GPS devices, and built reliable messaging services with Kafka, Redis, and PostgreSQL.",
   stack: ["Go", "Kafka", "Redis", "PostgreSQL", "PostGIS", "Microservices", "REST APIs", "Distributed Systems"],
   resumeUrl: "/Rakesh_Noothi_Backend_Engineer.pdf",
+  resumeFilename: "Rakesh_Noothi_Backend_Engineer.pdf",
 };
 
 const projectCardFiles = import.meta.glob<string>("/projects/*/card.json", { eager: true, query: "?raw", import: "default" });

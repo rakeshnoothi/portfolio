@@ -28,6 +28,14 @@ export function useTerminal() {
       dispatch(appendOutput({ id: `${Date.now()}-${Math.random()}`, command, output: result.output, cwd }));
     }
     if (result.openProject) onOpenProject?.(result.openProject);
+    if (result.download) {
+      const link = document.createElement("a");
+      link.href = result.download.url;
+      link.download = result.download.filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+    }
   }, [cwd, dispatch, navigate]);
 
   const syncRoute = useCallback((pathname: string) => {

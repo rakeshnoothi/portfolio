@@ -33,7 +33,7 @@ export function HeroSection({ onCommand }: { onCommand: (command: string) => voi
         <Box className="hero-actions">
           <Button className="cli-button cli-button--green" onClick={() => onCommand("cd projects")}><span>➜</span> run --view-projects</Button>
           <Button className="cli-button" onClick={() => onCommand("cat --resume")}><span>➜</span> cat --resume</Button>
-          <Button className="cli-button cli-button--download" component="a" href={profile.resumeUrl} download="Rakesh_Noothi_Backend_Engineer.pdf"><span>↓</span> download_resume.pdf</Button>
+          <Button className="cli-button cli-button--download" component="a" href={profile.resumeUrl} download={profile.resumeFilename}><span>↓</span> download_resume.pdf</Button>
         </Box>
       </CommandOutput>
     </motion.section>

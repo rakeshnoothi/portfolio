@@ -20,9 +20,11 @@ A responsive React and TypeScript portfolio for Rakesh Noothi, Backend Software 
 - Writing cards are built from `writing/<slug>/card.json` (`title`, `shortDescription`, `postedDate` in `YYYY-MM-DD` format). Selecting a card navigates to `/writings/<slug>` and renders `content.md` as a full page.
 - The standard portfolio pages do not include a command-entry panel. Command input is available only after entering Interactive Mode.
 - Interactive shell commands: `help`, `ls`, `cd`, `cat`, `open`, `whoami`, `blog`, `pwd`, and `clear`.
+- `download resume` triggers a download of the same PDF linked in the hero section.
+- The CLI root listing omits the portrait image; `contact.json` is listed at the root and under `contact/`, and `cat contact.json` prints profile contact details from the portfolio data.
 - Command history, Tab completion, and route synchronization.
 - Validated contact form with simulated asynchronous `200 OK` confirmation.
-- Reduced-motion support and production vendor chunking.
+- Animated Matrix-style background, reduced-motion support, and production vendor chunking.
 
 ## Development
 
