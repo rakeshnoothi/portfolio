@@ -4,12 +4,8 @@ import type { Project } from "../../data/portfolio";
 import { fadeUpLine } from "../../utils/animations";
 import { SyntaxChip } from "./SyntaxChip";
 
-function MiniDiagram({ type }: { type: Project["diagram"] }) {
-  const paths = type === "gateway"
-    ? ["M12 38h28l18-16h28", "M12 38h28l18 16h28", "M58 22v32h36"]
-    : type === "tender"
-      ? ["M12 38h23l18-18h25l18 18", "M35 38l18 18h25l18-18"]
-      : ["M12 38h26l18-18h27l16 18", "M38 38l18 18h27l16-18"];
+function MiniDiagram() {
+  const paths = ["M12 38h26l18-18h27l16 18", "M38 38l18 18h27l16-18"];
   return (
     <svg className="mini-diagram" viewBox="0 0 120 76" aria-hidden="true">
       <rect className="mini-window" x="1" y="1" width="118" height="74" rx="7" />
@@ -29,11 +25,11 @@ export function TerminalCard({ project, onOpen }: { project: Project; onOpen: (s
       <Box className="project-card-copy">
         <Typography className="file-name">{project.filename}</Typography>
         <Typography className="project-title">{project.title}</Typography>
-        <Typography className="project-description">{project.description}</Typography>
-        <Box className="chip-row">{project.tags.map((tag) => <SyntaxChip key={tag} label={tag} />)}</Box>
-        <Box className="project-meta"><span>{project.metric}</span><button onClick={() => onOpen(project.slug)}>open →</button></Box>
+        <Typography className="project-description">{project.shortDescription}</Typography>
+        <Box className="chip-row">{project.technologies.map((technology) => <SyntaxChip key={technology} label={technology} />)}</Box>
+        <Box className="project-meta"><span>{project.duration.from} – {project.duration.to}</span><button onClick={() => onOpen(project.slug)}>open →</button></Box>
       </Box>
-      <MiniDiagram type={project.diagram} />
+      <MiniDiagram />
     </motion.article>
   );
 }

@@ -20,8 +20,7 @@ export function HeroSection({ onCommand }: { onCommand: (command: string) => voi
                 : <img className="profile-photo" src={`${import.meta.env.BASE_URL}${profile.photoUrl}`} alt={`Portrait of ${profile.name}`} onError={() => setPhotoFailed(true)} />}
               <Box className="hero-identity-copy">
                 <Typography className="hero-name">{profile.name}</Typography>
-                <Typography className="hero-role">{profile.role}<span> · {profile.years} years</span></Typography>
-                <Typography className="hero-location">{profile.location}</Typography>
+                <Typography className="hero-role">{profile.role}</Typography>
               </Box>
             </Box>
             <pre className="ascii-title" aria-label="Backend">╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮ ╭─╮<br />│B│ │A│ │C│ │K│ │E│ │N│ │D│<br />╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯ ╰─╯</pre>

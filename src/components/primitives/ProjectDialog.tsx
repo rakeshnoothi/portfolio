@@ -11,8 +11,8 @@ export function ProjectDialog({ slug, onClose }: { slug: string | null; onClose:
       <DialogContent>
         <Typography className="project-dialog-title">{project?.title}</Typography>
         <Box className="markdown-preview"><ReactMarkdown remarkPlugins={[remarkGfm]}>{project?.content ?? ""}</ReactMarkdown></Box>
-        <Box className="project-dialog-meta"><span>{project?.metric}</span></Box>
-        <Box className="chip-row">{project?.tags.map((tag) => <span className="project-tag" key={tag}>{tag}</span>)}</Box>
+        <Box className="project-dialog-meta"><span>Duration: {project?.duration.from} – {project?.duration.to}</span></Box>
+        <Box className="chip-row">{project?.technologies.map((technology) => <span className="project-tag" key={technology}>{technology}</span>)}</Box>
       </DialogContent>
     </Dialog>
   );

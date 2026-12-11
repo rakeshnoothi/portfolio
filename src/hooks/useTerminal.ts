@@ -31,7 +31,8 @@ export function useTerminal() {
   }, [cwd, dispatch, navigate]);
 
   const syncRoute = useCallback((pathname: string) => {
-    dispatch(setCwd(directoryByRoute[pathname] ?? "~"));
+    const route = pathname.startsWith("/writings/") ? "/writings" : pathname;
+    dispatch(setCwd(directoryByRoute[route] ?? "~"));
   }, [dispatch]);
 
   return { cwd, history, historyIndex, outputBuffer, execute, syncRoute };

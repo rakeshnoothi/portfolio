@@ -1,73 +1,128 @@
 import type { Project, Writing } from "../data/portfolio";
 
-type ParsedMarkdown = {
-  metadata: Record<string, string>;
-  content: string;
-};
+type JsonRecord = Record<string, unknown>;
 
-function parseMarkdown(filePath: string, source: string): ParsedMarkdown {
-  const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  if (!frontmatter) throw new Error(`${filePath}: expected YAML frontmatter between --- markers.`);
-
-  const metadata: Record<string, string> = {};
-  for (const [index, rawLine] of frontmatter[1].split(/\r?\n/).entries()) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    const separator = line.indexOf(":");
-    if (separator <= 0) throw new Error(`${filePath}:${index + 2}: expected a key: value frontmatter entry.`);
-    const key = line.slice(0, separator).trim();
-    const value = line.slice(separator + 1).trim().replace(/^["'](.*)["']$/, "$1");
-    if (metadata[key] !== undefined) throw new Error(`${filePath}:${index + 2}: duplicate frontmatter key "${key}".`);
-    metadata[key] = value;
-  }
-
-  return { metadata, content: source.slice(frontmatter[0].length).trim() };
+function isJsonRecord(value: unknown): value is JsonRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function required(metadata: Record<string, string>, key: string, filePath: string) {
-  const value = metadata[key]?.trim();
-  if (!value) throw new Error(`${filePath}: missing required frontmatter field "${key}".`);
+function parseCard(filePath: string, source: string): JsonRecord {
+  let value: unknown;
+  try {
+    value = JSON.parse(source);
+  } catch (error) {
+    if (error instanceof SyntaxError) throw new Error(`${filePath}: invalid JSON: ${error.message}`);
+    throw error;
+  }
+  if (!isJsonRecord(value)) throw new Error(`${filePath}: card.json must contain a JSON object.`);
   return value;
 }
 
-function getFileName(filePath: string) {
-  const name = filePath.split("/").at(-1);
-  if (!name) throw new Error(`Unable to determine Markdown filename from "${filePath}".`);
-  return name;
+function requiredString(card: JsonRecord, key: string, filePath: string): string {
+  const value = card[key];
+  if (typeof value !== "string" || !value.trim()) {
+    throw new Error(`${filePath}: "${key}" must be a non-empty string.`);
+  }
+  return value.trim();
 }
 
-function isProjectDiagram(value: string): value is Project["diagram"] {
-  return value === "pipeline" || value === "gateway" || value === "tender";
+function rejectUnknownFields(card: JsonRecord, allowedFields: string[], filePath: string): void {
+  const unknownField = Object.keys(card).find((key) => !allowedFields.includes(key));
+  if (unknownField) throw new Error(`${filePath}: unknown card field "${unknownField}".`);
 }
 
-export function parseProjectMarkdown(filePath: string, source: string): Project {
-  const { metadata, content } = parseMarkdown(filePath, source);
-  const diagram = required(metadata, "diagram", filePath);
-  if (!isProjectDiagram(diagram)) throw new Error(`${filePath}: diagram must be pipeline, gateway, or tender.`);
-  const tags = required(metadata, "tags", filePath).split(",").map((tag) => tag.trim()).filter(Boolean);
-  if (!tags.length) throw new Error(`${filePath}: tags must contain at least one value.`);
-  if (!content) throw new Error(`${filePath}: Markdown project content cannot be empty.`);
+function getSlug(filePath: string): string {
+  const slug = filePath.split("/").at(-2);
+  if (!slug) throw new Error(`${filePath}: unable to determine the content folder name.`);
+  return slug;
+}
 
+function getFilename(slug: string): string {
+  return `${slug}/content.md`;
+}
+
+function requiredContent(filePath: string, content: string): string {
+  if (!content.trim()) throw new Error(`${filePath}: content.md cannot be empty.`);
+  return content.trim();
+}
+
+export function loadContentCollection<T>(
+  cardFiles: Record<string, string>,
+  contentFiles: Record<string, string>,
+  parse: (cardPath: string, cardSource: string, content: string) => T,
+): T[] {
+  const cardPaths = new Set(Object.keys(cardFiles));
+  for (const contentPath of Object.keys(contentFiles)) {
+    const cardPath = contentPath.replace(/content\.md$/, "card.json");
+    if (cardPath === contentPath) throw new Error(`${contentPath}: expected a content.md file.`);
+    if (!cardPaths.has(cardPath)) throw new Error(`${contentPath}: matching card.json file was not found.`);
+  }
+
+  return Object.entries(cardFiles)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([cardPath, cardSource]) => {
+      const contentPath = cardPath.replace(/card\.json$/, "content.md");
+      if (contentPath === cardPath) throw new Error(`${cardPath}: expected a card.json file.`);
+      const content = contentFiles[contentPath];
+      if (content === undefined) throw new Error(`${cardPath}: matching content.md file was not found.`);
+      return parse(cardPath, cardSource, content);
+    });
+}
+
+export function parseProjectCard(cardPath: string, source: string, markdown: string): Project {
+  const card = parseCard(cardPath, source);
+  rejectUnknownFields(card, ["title", "shortDescription", "technologies", "duration"], cardPath);
+  const slug = getSlug(cardPath);
+  const rawTechnologies = card.technologies;
+  if (!Array.isArray(rawTechnologies)) {
+    throw new Error(`${cardPath}: "technologies" must be an array of non-empty strings.`);
+  }
+  const technologies = rawTechnologies.map((technology) => {
+    if (typeof technology !== "string" || !technology.trim()) {
+      throw new Error(`${cardPath}: "technologies" must be an array of non-empty strings.`);
+    }
+    return technology.trim();
+  });
+  if (technologies.length === 0) throw new Error(`${cardPath}: "technologies" must contain at least one value.`);
+
+  const duration = card.duration;
+  if (!isJsonRecord(duration)) throw new Error(`${cardPath}: "duration" must be an object with "from" and "to" fields.`);
+  rejectUnknownFields(duration, ["from", "to"], `${cardPath} duration`);
   return {
-    slug: required(metadata, "slug", filePath),
-    filename: getFileName(filePath),
-    title: required(metadata, "title", filePath),
-    description: required(metadata, "description", filePath),
-    content,
-    tags,
-    metric: required(metadata, "metric", filePath),
-    diagram,
+    slug,
+    filename: getFilename(slug),
+    title: requiredString(card, "title", cardPath),
+    shortDescription: requiredString(card, "shortDescription", cardPath),
+    technologies,
+    duration: {
+      from: requiredString(duration, "from", cardPath),
+      to: requiredString(duration, "to", cardPath),
+    },
+    content: requiredContent(cardPath.replace(/card\.json$/, "content.md"), markdown),
   };
 }
 
-export function parseWritingMarkdown(filePath: string, source: string): Writing {
-  const { metadata, content } = parseMarkdown(filePath, source);
-  if (!content) throw new Error(`${filePath}: Markdown writing content cannot be empty.`);
+export function parseWritingCard(cardPath: string, source: string, markdown: string): Writing {
+  const card = parseCard(cardPath, source);
+  rejectUnknownFields(card, ["title", "shortDescription", "postedDate"], cardPath);
+  const slug = getSlug(cardPath);
+  const postedDate = requiredString(card, "postedDate", cardPath);
+  const dateParts = postedDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dateParts) {
+    throw new Error(`${cardPath}: "postedDate" must use YYYY-MM-DD format.`);
+  }
+  const [, year, month, day] = dateParts;
+  const parsedDate = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  if (parsedDate.toISOString().slice(0, 10) !== postedDate) {
+    throw new Error(`${cardPath}: "postedDate" must be a valid calendar date.`);
+  }
+
   return {
-    slug: required(metadata, "slug", filePath),
-    title: required(metadata, "title", filePath),
-    date: required(metadata, "date", filePath),
-    excerpt: required(metadata, "excerpt", filePath),
-    content,
+    slug,
+    filename: getFilename(slug),
+    title: requiredString(card, "title", cardPath),
+    shortDescription: requiredString(card, "shortDescription", cardPath),
+    postedDate,
+    content: requiredContent(cardPath.replace(/card\.json$/, "content.md"), markdown),
   };
 }

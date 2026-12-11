@@ -1,0 +1,9 @@
+{
+  "title": "SMS Gateway Platform",
+  "shortDescription": "A central Go service that accepts messages from multiple SMS vendors and delivers them to customers with delivery tracking.",
+  "technologies": ["Go", "REST APIs", "Redis", "PostgreSQL", "Retries"],
+  "duration": {
+    "from": "July 2025",
+    "to": "Present"
+  }
+}

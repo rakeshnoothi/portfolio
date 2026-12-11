@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { InteractiveTerminal } from "./components/terminal";
 import { ProjectDialog, TerminalWindow } from "./components/primitives";
-import { NotFoundPage, PortfolioPage, ProjectsPage, WritingsPage } from "./pages";
+import { NotFoundPage, PortfolioPage, ProjectsPage, WritingDetailPage, WritingsPage } from "./pages";
 import { terminalTheme } from "./theme/terminalTheme";
 import { useAppDispatch, useAppSelector } from "./hooks/redux";
 import { useTerminal } from "./hooks/useTerminal";
@@ -20,6 +20,10 @@ function PortfolioShell() {
 
   useEffect(() => {
     syncRoute(location.pathname);
+    if (location.pathname.startsWith("/writings/")) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     const section = location.pathname.slice(1);
     if (section) window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   }, [location.pathname, syncRoute]);
@@ -49,6 +53,7 @@ function PortfolioShell() {
               <Route path="/" element={<PortfolioPage />} />
               <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/writings" element={<WritingsPage />} />
+              <Route path="/writings/:slug" element={<WritingDetailPage />} />
               <Route path="/skills" element={<PortfolioPage />} />
               <Route path="/experience" element={<PortfolioPage />} />
               <Route path="/contact" element={<PortfolioPage />} />

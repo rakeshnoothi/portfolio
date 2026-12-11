@@ -9,15 +9,15 @@ A responsive React and TypeScript portfolio for Rakesh Noothi, Backend Software 
 - **UI:** React, MUI, Motion, and a centralized terminal theme.
 - **State:** Redux Toolkit tracks command history, current directory, mode, output, and contact submission status.
 - **Routing:** React Router gives Projects and Writings dedicated pages, maps the other portfolio sections to URLs, and keeps the terminal directory in sync.
-- **Content:** Profile, skill groups, experience, social links, and filesystem entries live in `src/data/portfolio.ts`. Projects and writings are loaded from root-level Markdown files and parsed by `src/utils/markdown.ts`.
+- **Content:** Profile, skill groups, experience, social links, and filesystem entries live in `src/data/portfolio.ts`. Each project and writing has a folder with a `card.json` and `content.md`; `src/utils/markdown.ts` validates the card data and pairs it with the Markdown.
 - **CLI:** `src/utils/commandParser.ts` handles commands and completions; `useTerminal` connects results to Redux and routing.
 - **Components:** Reusable terminal primitives and individual section components live under `src/components/`.
 
 ## Features
 
 - Resume photo in the `whoami` hero (resolved relative to Vite's deployment base path), responsive navigation, a dedicated all-projects page, a dedicated writing archive page, project schematics, categorized skills, and professional experience above featured projects.
-- Project case studies render from `projects/*.md` in the project preview dialog. Add a Markdown file with `slug`, `title`, `description`, comma-separated `tags`, `metric`, and a `diagram` (`pipeline`, `gateway`, or `tender`) in YAML frontmatter, followed by its Markdown content.
-- Writing posts render from `writing/*.md`. Add YAML frontmatter with `slug`, `title`, `date`, and `excerpt`, followed by the post body. The archive has an empty state while the folder contains no posts.
+- Project case studies render from `projects/<slug>/content.md` in the project preview dialog. Their `card.json` schema is `title`, `shortDescription`, `technologies` (string array), and `duration` (`from` and `to` strings).
+- Writing cards are built from `writing/<slug>/card.json` (`title`, `shortDescription`, `postedDate` in `YYYY-MM-DD` format). Selecting a card navigates to `/writings/<slug>` and renders `content.md` as a full page.
 - The standard portfolio pages do not include a command-entry panel. Command input is available only after entering Interactive Mode.
 - Interactive shell commands: `help`, `ls`, `cd`, `cat`, `open`, `whoami`, `blog`, `pwd`, and `clear`.
 - Command history, Tab completion, and route synchronization.
@@ -28,8 +28,9 @@ A responsive React and TypeScript portfolio for Rakesh Noothi, Backend Software 
 
 - Downloadable resume: `public/Rakesh_Noothi_Backend_Engineer.pdf`.
 - Portrait asset: `public/rakesh-noothi-professional-photo.png`.
-- The writing archive is ready for posts and currently displays an in-progress empty state; no posts were supplied. Keep `writing/.gitkeep` so the empty content directory remains tracked.
+- A sample writing entry demonstrates the folder-based card and Markdown format in `writing/designing-a-reliable-real-time-vehicle-data-pipeline/`.
+- The project archive contains the Vehicle Tracking System and SMS Gateway Platform; Tender Analysis was removed at the user's request.
 - The education and achievements section was removed at the user's request.
 - `npm run dev` starts the Vite development server.
 - `npm run build` runs the TypeScript build check and generates the production bundle.
-- Verified for the Markdown-content update: `npm run build` completed successfully; browser checks confirmed the photo loads at full dimensions, project Markdown previews and CLI `cat` output work, writing Markdown (including GFM tables) renders, interactive mode is the only command-entry UI, and the 390px layout has no horizontal overflow.
+- Latest verification: `npm run build` completed successfully; browser checks confirmed the whoami hero no longer shows experience years or location, both JSON-backed project cards render with Markdown previews, writing cards navigate to reloadable slug routes, browser back returns to the archive, and unknown writing slugs reach the 404 page.

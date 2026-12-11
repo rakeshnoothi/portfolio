@@ -1,6 +1,5 @@
 import { Box, Button, Typography } from "@mui/material";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { Link } from "react-router-dom";
 import { writings } from "../data/portfolio";
 import { CommandPrompt, SyntaxChip } from "../components/primitives";
 import { useTerminal } from "../hooks/useTerminal";
@@ -17,12 +16,12 @@ export function WritingsPage() {
         {writings.length ? (
           <Box className="writing-archive">
             {writings.map((writing) => (
-              <article className="writing-card" key={writing.slug}>
-                <Box className="writing-card-meta"><time>{writing.date}</time><span>{writing.slug}</span></Box>
+              <Link className="writing-card" key={writing.slug} to={`/writings/${writing.slug}`}>
+                <Box className="writing-card-meta"><time dateTime={writing.postedDate}>{writing.postedDate}</time><span>{writing.slug}</span></Box>
                 <Typography className="writing-card-title">{writing.title}</Typography>
-                <Typography className="writing-card-excerpt">{writing.excerpt}</Typography>
-                <Box className="markdown-preview"><ReactMarkdown remarkPlugins={[remarkGfm]}>{writing.content}</ReactMarkdown></Box>
-              </article>
+                <Typography className="writing-card-excerpt">{writing.shortDescription}</Typography>
+                <span className="writing-open">read article →</span>
+              </Link>
             ))}
           </Box>
         ) : (
@@ -33,7 +32,7 @@ export function WritingsPage() {
           </Box>
         )}
       </section>
-      <Box className="page-bottom"><span>WRITING ARCHIVE</span><Button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>↑ back to top</Button></Box>
+      <Box className="page-bottom"><span>{writings.length} POSTS</span><Button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>↑ back to top</Button></Box>
     </>
   );
 }

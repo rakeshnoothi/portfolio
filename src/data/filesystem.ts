@@ -2,7 +2,7 @@ export const filesystemEntries = [
   "projects/",
   "skills.json",
   "experience.md",
-  "writings/",
+  "writing/",
   "rakesh-noothi-professional-photo.png",
   "contact.sh",
   "resume.md",

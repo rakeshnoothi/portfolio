@@ -1,28 +1,30 @@
-import { parseProjectMarkdown, parseWritingMarkdown } from "../utils/markdown";
+import { loadContentCollection, parseProjectCard, parseWritingCard } from "../utils/markdown";
 
 export type Project = {
   slug: string;
   filename: string;
   title: string;
-  description: string;
+  shortDescription: string;
   content: string;
-  tags: string[];
-  metric: string;
-  diagram: "pipeline" | "gateway" | "tender";
+  technologies: string[];
+  duration: {
+    from: string;
+    to: string;
+  };
 };
 
 export type Writing = {
   slug: string;
+  filename: string;
   title: string;
-  date: string;
-  excerpt: string;
+  shortDescription: string;
+  postedDate: string;
   content: string;
 };
 
 export const profile = {
   name: "Rakesh Noothi",
   role: "Backend Software Engineer | Golang Developer",
-  years: "1+",
   location: "Pune, Maharashtra, India",
   photoUrl: "rakesh-noothi-professional-photo.png",
   summary:
@@ -31,10 +33,9 @@ export const profile = {
   resumeUrl: "/Rakesh_Noothi_Backend_Engineer.pdf",
 };
 
-const projectFiles = import.meta.glob<string>("/projects/*.md", { eager: true, query: "?raw", import: "default" });
-export const projects: Project[] = Object.entries(projectFiles)
-  .sort(([left], [right]) => left.localeCompare(right))
-  .map(([filePath, source]) => parseProjectMarkdown(filePath, source));
+const projectCardFiles = import.meta.glob<string>("/projects/*/card.json", { eager: true, query: "?raw", import: "default" });
+const projectContentFiles = import.meta.glob<string>("/projects/*/content.md", { eager: true, query: "?raw", import: "default" });
+export const projects = loadContentCollection(projectCardFiles, projectContentFiles, parseProjectCard);
 
 export const skills = [
   { label: "Languages", items: ["Go (Golang)", "JavaScript", "Java"] },
@@ -58,10 +59,10 @@ export const experience = {
   ],
 };
 
-const writingFiles = import.meta.glob<string>("/writing/*.md", { eager: true, query: "?raw", import: "default" });
-export const writings: Writing[] = Object.entries(writingFiles)
-  .sort(([left], [right]) => left.localeCompare(right))
-  .map(([filePath, source]) => parseWritingMarkdown(filePath, source));
+const writingCardFiles = import.meta.glob<string>("/writing/*/card.json", { eager: true, query: "?raw", import: "default" });
+const writingContentFiles = import.meta.glob<string>("/writing/*/content.md", { eager: true, query: "?raw", import: "default" });
+export const writings = loadContentCollection(writingCardFiles, writingContentFiles, parseWritingCard)
+  .sort((left, right) => right.postedDate.localeCompare(left.postedDate));
 
 export const socials = [
   { label: "github.com/rakeshnoothi", href: "https://github.com/rakeshnoothi" },
@@ -75,6 +76,6 @@ export const directoryByRoute: Record<string, string> = {
   "/projects": "projects",
   "/skills": "skills",
   "/experience": "experience",
-  "/writings": "writings",
+  "/writings": "writing",
   "/contact": "contact",
 };
