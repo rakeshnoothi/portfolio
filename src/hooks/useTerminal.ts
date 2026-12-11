@@ -13,7 +13,6 @@ export function useTerminal() {
   const execute = useCallback((raw: string, onOpenProject?: (slug: string) => void) => {
     const command = raw.trim();
     if (!command) return;
-    window.dispatchEvent(new Event("portfolio:focus-cli"));
     dispatch(addCommand(command));
     const result = parseCommand(command, cwd);
     if (result.clear) {

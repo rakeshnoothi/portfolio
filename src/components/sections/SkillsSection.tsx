@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import { skills, tools } from "../../data/portfolio";
+import { skills } from "../../data/portfolio";
 import { CommandPrompt, SyntaxChip } from "../primitives";
 
 export function SkillsSection({ onCommand }: { onCommand: (command: string) => void }) {
@@ -15,7 +15,6 @@ export function SkillsSection({ onCommand }: { onCommand: (command: string) => v
           </Box>
         ))}
       </Box>
-      <Box className="tools-line"><span className="bullet">•</span><strong>Tools:</strong> {tools.join(" · ")}</Box>
     </section>
   );
 }

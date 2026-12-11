@@ -1,7 +1,8 @@
 import { Box, Button, Typography } from "@mui/material";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { writings } from "../data/portfolio";
 import { CommandPrompt, SyntaxChip } from "../components/primitives";
-import { QuickCommandBar } from "../components/terminal";
 import { useTerminal } from "../hooks/useTerminal";
 
 export function WritingsPage() {
@@ -20,7 +21,7 @@ export function WritingsPage() {
                 <Box className="writing-card-meta"><time>{writing.date}</time><span>{writing.slug}</span></Box>
                 <Typography className="writing-card-title">{writing.title}</Typography>
                 <Typography className="writing-card-excerpt">{writing.excerpt}</Typography>
-                <Typography className="writing-card-content">{writing.content}</Typography>
+                <Box className="markdown-preview"><ReactMarkdown remarkPlugins={[remarkGfm]}>{writing.content}</ReactMarkdown></Box>
               </article>
             ))}
           </Box>
@@ -32,7 +33,6 @@ export function WritingsPage() {
           </Box>
         )}
       </section>
-      <QuickCommandBar />
       <Box className="page-bottom"><span>WRITING ARCHIVE</span><Button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>↑ back to top</Button></Box>
     </>
   );

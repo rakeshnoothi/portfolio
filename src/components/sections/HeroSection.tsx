@@ -1,10 +1,13 @@
 import { Box, Button, Typography } from "@mui/material";
 import { motion } from "motion/react";
+import { useState } from "react";
 import { profile } from "../../data/portfolio";
 import { fadeUpLine } from "../../utils/animations";
 import { ArchitectureDiagram, CommandOutput, CommandPrompt, SyntaxChip } from "../primitives";
 
 export function HeroSection({ onCommand }: { onCommand: (command: string) => void }) {
+  const [photoFailed, setPhotoFailed] = useState(false);
+
   return (
     <motion.section id="home" className="hero-section" variants={fadeUpLine} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
       <CommandPrompt command="whoami" />
@@ -12,7 +15,9 @@ export function HeroSection({ onCommand }: { onCommand: (command: string) => voi
         <Box className="hero-grid">
           <Box>
             <Box className="hero-identity">
-              <img className="profile-photo" src={profile.photoUrl} alt={`Portrait of ${profile.name}`} />
+              {photoFailed
+                ? <Box className="profile-photo profile-photo--fallback" role="img" aria-label={`Portrait of ${profile.name}`}>RN</Box>
+                : <img className="profile-photo" src={`${import.meta.env.BASE_URL}${profile.photoUrl}`} alt={`Portrait of ${profile.name}`} onError={() => setPhotoFailed(true)} />}
               <Box className="hero-identity-copy">
                 <Typography className="hero-name">{profile.name}</Typography>
                 <Typography className="hero-role">{profile.role}<span> · {profile.years} years</span></Typography>

@@ -33,8 +33,12 @@ function PortfolioShell() {
           <NavLink to="/projects">Projects</NavLink>
           <NavLink to="/writings">Writings</NavLink>
         </nav>
-        <Button className={`mode-toggle ${interactive ? "mode-toggle--active" : ""}`} onClick={() => dispatch(setInteractive(!interactive))}>
-          <span className="mode-icon">&gt;_</span>{interactive ? "Exit Interactive Mode" : "Enter Interactive Mode"}<small>{interactive ? "Return to portfolio" : "Navigate sections as folders"}</small>
+        <Button
+          className={`mode-toggle ${interactive ? "mode-toggle--active" : ""}`}
+          onClick={() => dispatch(setInteractive(!interactive))}
+          aria-pressed={interactive}
+        >
+          <span className="mode-icon">&gt;_</span>{interactive ? "Exit interactive mode" : "Enter interactive mode"}
         </Button>
       </Box>
       <TerminalWindow>

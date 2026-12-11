@@ -59,7 +59,7 @@ export function parseCommand(raw: string, cwd: string): CommandResult {
       if (target === "--resume") return { output: resumeContent };
       if (target === "resume.md" || target === "./resume.md") return { output: resumeContent };
       const project = projects.find((item) => item.slug === target || item.filename === target);
-      if (project) return { output: `${project.title}\n${project.detail}\n\nStack: ${project.tags.join(" · ")}\nImpact: ${project.metric}` };
+      if (project) return { output: `${project.title}\n${project.content}\n\nStack: ${project.tags.join(" · ")}\nImpact: ${project.metric}` };
       const writing = writings.find((item) => item.slug === target);
       if (writing) return { output: `${writing.title}\n\n${writing.content}` };
       return { output: `cat: ${target}: No such file` };
