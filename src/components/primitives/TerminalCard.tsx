@@ -27,8 +27,8 @@ export function TerminalCard({ project, onOpen }: { project: Project; onOpen: (s
         <Typography className="project-description">{project.summary}</Typography>
         <Box className="chip-row">{project.technologies.map((technology) => <SyntaxChip key={technology} label={technology} />)}</Box>
         <Box className="project-meta"><span>{project.duration.from} – {project.duration.to}</span></Box>
+        <span className="project-open">read →</span>
       </Box>
-      <span className="project-open">read →</span>
     </motion.article>
   );
 }
