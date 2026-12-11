@@ -18,6 +18,7 @@ export function MatrixRain() {
     let animationFrame: number | null = null;
     let lastFrameTime = 0;
     let pixelRatio = 1;
+    let cancelled = false;
 
     const randomGlyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
 
@@ -48,6 +49,7 @@ export function MatrixRain() {
     };
 
     const drawFrame = (time: number) => {
+      if (cancelled) return;
       if (time - lastFrameTime >= frameInterval) {
         lastFrameTime = time;
         context.fillStyle = "rgba(8, 13, 19, 0.08)";
@@ -63,8 +65,10 @@ export function MatrixRain() {
         });
       }
 
-      if (!reducedMotion.matches) {
+      if (!reducedMotion.matches && !cancelled) {
         animationFrame = window.requestAnimationFrame(drawFrame);
+      } else {
+        animationFrame = null;
       }
     };
 
@@ -76,6 +80,7 @@ export function MatrixRain() {
     };
 
     const updateMotion = () => {
+      if (cancelled) return;
       stopAnimation();
       if (reducedMotion.matches) {
         drawStaticFrame();
@@ -85,6 +90,7 @@ export function MatrixRain() {
     };
 
     const handleResize = () => {
+      if (cancelled) return;
       resizeCanvas();
       if (reducedMotion.matches) drawStaticFrame();
     };
@@ -95,9 +101,13 @@ export function MatrixRain() {
     reducedMotion.addEventListener("change", updateMotion);
 
     return () => {
+      cancelled = true;
       stopAnimation();
       window.removeEventListener("resize", handleResize);
       reducedMotion.removeEventListener("change", updateMotion);
+      // Release canvas backing store on unmount.
+      canvas.width = 0;
+      canvas.height = 0;
     };
   }, []);
 
