@@ -106,9 +106,11 @@ a { color: inherit; }
 .project-list { display: grid; gap: 11px; margin-top: 15px; }
 .terminal-card { position: relative; overflow: hidden; isolation: isolate; display: flex; justify-content: space-between; gap: 20px; min-height: 144px; padding: 16px 18px; border: 1px solid #293b48; border-radius: 8px; background: linear-gradient(112deg, #111a23 0%, #101821 68%, #0e171f 100%); cursor: pointer; transition: border-color .25s ease, background .25s ease, box-shadow .35s ease; }
 .terminal-card > * { position: relative; z-index: 1; }
-.terminal-card::before { content: ""; position: absolute; inset: -1px; z-index: 0; pointer-events: none; background: linear-gradient(110deg, transparent 0%, rgba(86, 211, 155, 0.01) 10%, rgba(86, 211, 155, 0.06) 25%, rgba(86, 211, 155, 0.16) 38%, rgba(86, 211, 155, 0.30) 50%, rgba(86, 211, 155, 0.16) 62%, rgba(86, 211, 155, 0.06) 75%, rgba(86, 211, 155, 0.01) 90%, transparent 100%); transform: translateX(-110%); opacity: 0; transition: opacity .2s ease; }
-.terminal-card:hover, .terminal-card:focus-visible { border-color: rgba(86, 211, 155, 0.55); box-shadow: 0 0 0 1px rgba(86, 211, 155, 0.14), 0 0 24px rgba(86, 211, 155, 0.12); outline: none; }
+.terminal-card::before { content: ""; position: absolute; inset: -1px; z-index: 0; pointer-events: none; background: linear-gradient(110deg, transparent 0%, rgba(86, 211, 155, 0.01) 10%, rgba(86, 211, 155, 0.03) 25%, rgba(86, 211, 155, 0.07) 38%, rgba(86, 211, 155, 0.14) 50%, rgba(86, 211, 155, 0.07) 62%, rgba(86, 211, 155, 0.03) 75%, rgba(86, 211, 155, 0.01) 90%, transparent 100%); transform: translateX(-110%); opacity: 0; transition: opacity .2s ease; }
+.terminal-card:hover, .terminal-card:focus-visible { border-color: #2f4a45; box-shadow: none; outline: none; }
 .terminal-card:hover::before, .terminal-card:focus-visible::before { opacity: 1; animation: card-glow-wave 2.8s linear infinite; }
+.terminal-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2; background: linear-gradient(90deg, transparent 0%, rgba(86, 211, 155, 0) 20%, rgba(86, 211, 155, 0.15) 35%, rgba(86, 211, 155, 0.95) 50%, rgba(86, 211, 155, 0.15) 65%, rgba(86, 211, 155, 0) 80%, transparent 100%) 0 0 / 28% 100% no-repeat; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; opacity: 0; transition: opacity .2s ease; }
+.terminal-card:hover::after, .terminal-card:focus-visible::after { opacity: 1; animation: border-beam 2.8s linear infinite; }
 .project-card-copy { min-width: 0; flex: 1; }
 .file-name { color: var(--cyan); font: 10px "DM Mono", monospace!important; }
 .project-title { margin: 3px 0 4px!important; color: #e7edf1; font: 500 12px "Space Grotesk", sans-serif!important; }
@@ -144,9 +146,11 @@ a { color: inherit; }
 .writing-archive { display: grid; gap: 12px; margin-top: 16px; }
 .writing-card { position: relative; overflow: hidden; isolation: isolate; display: block; padding: 17px; border: 1px solid #293b48; border-radius: 8px; background: #101922; color: inherit; text-decoration: none; transition: border-color .25s ease, background .25s ease, box-shadow .35s ease; }
 .writing-card > * { position: relative; z-index: 1; }
-.writing-card::before { content: ""; position: absolute; inset: -1px; z-index: 0; pointer-events: none; background: linear-gradient(110deg, transparent 0%, rgba(86, 211, 155, 0.01) 10%, rgba(86, 211, 155, 0.06) 25%, rgba(86, 211, 155, 0.16) 38%, rgba(86, 211, 155, 0.30) 50%, rgba(86, 211, 155, 0.16) 62%, rgba(86, 211, 155, 0.06) 75%, rgba(86, 211, 155, 0.01) 90%, transparent 100%); transform: translateX(-110%); opacity: 0; transition: opacity .2s ease; }
-.writing-card:hover, .writing-card:focus-visible { border-color: rgba(86, 211, 155, 0.55); background: #121e28; box-shadow: 0 0 0 1px rgba(86, 211, 155, 0.14), 0 0 24px rgba(86, 211, 155, 0.12); outline: none; }
+.writing-card::before { content: ""; position: absolute; inset: -1px; z-index: 0; pointer-events: none; background: linear-gradient(110deg, transparent 0%, rgba(86, 211, 155, 0.01) 10%, rgba(86, 211, 155, 0.03) 25%, rgba(86, 211, 155, 0.07) 38%, rgba(86, 211, 155, 0.14) 50%, rgba(86, 211, 155, 0.07) 62%, rgba(86, 211, 155, 0.03) 75%, rgba(86, 211, 155, 0.01) 90%, transparent 100%); transform: translateX(-110%); opacity: 0; transition: opacity .2s ease; }
+.writing-card:hover, .writing-card:focus-visible { border-color: #2f4a45; background: #121e28; box-shadow: none; outline: none; }
 .writing-card:hover::before, .writing-card:focus-visible::before { opacity: 1; animation: card-glow-wave 2.8s linear infinite; }
+.writing-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2; background: linear-gradient(90deg, transparent 0%, rgba(86, 211, 155, 0) 20%, rgba(86, 211, 155, 0.15) 35%, rgba(86, 211, 155, 0.95) 50%, rgba(86, 211, 155, 0.15) 65%, rgba(86, 211, 155, 0) 80%, transparent 100%) 0 0 / 28% 100% no-repeat; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; opacity: 0; transition: opacity .2s ease; }
+.writing-card:hover::after, .writing-card:focus-visible::after { opacity: 1; animation: border-beam 2.8s linear infinite; }
 .writing-card-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--green); font: 9px "DM Mono", monospace; }
 .writing-card-meta time { color: var(--muted); }
 .writing-card-title { margin: 10px 0 6px!important; color: var(--text); font: 600 15px "Space Grotesk", sans-serif!important; }
@@ -281,9 +285,17 @@ a { color: inherit; }
   100% { transform: translateX(100%); }
 }
 
+@keyframes border-beam {
+  0% { background-position: -28% 0; }
+  100% { background-position: 128% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto!important; animation-duration: .01ms!important; animation-iteration-count: 1!important; transition-duration: .01ms!important; }
   .terminal-card::before, .writing-card::before { transform: none!important; transition: opacity .2s ease !important; animation: none !important; }
   .terminal-card:hover::before, .terminal-card:focus-visible::before,
   .writing-card:hover::before, .writing-card:focus-visible::before { transform: none!important; opacity: 0.55; }
+  .terminal-card::after, .writing-card::after { animation: none !important; transition: opacity .2s ease !important; background-position: 50% 0; }
+  .terminal-card:hover::after, .terminal-card:focus-visible::after,
+  .writing-card:hover::after, .writing-card:focus-visible::after { opacity: 0.7; }
 }
