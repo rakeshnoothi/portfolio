@@ -157,8 +157,13 @@ a { color: inherit; }
 .writing-open { display: block; margin-top: 10px; color: var(--green); font: 11px "DM Mono", monospace; }
 .writing-card:hover .writing-open, .writing-card:focus-visible .writing-open { color: #a6f2cc; }
 .writing-detail { margin-top: 16px; padding: 22px; border: 1px solid #293b48; border-radius: 8px; background: #101922; }
-.writing-detail-title { margin: 12px 0 7px!important; color: #edf3f6; font: 600 24px "Space Grotesk", sans-serif!important; }
-.writing-detail-content { max-width: 78ch; margin-top: 20px; font-size: 13px; }
+.writing-detail .writing-card-meta,
+.writing-detail .writing-detail-title,
+.writing-detail .writing-card-excerpt,
+.writing-detail .writing-detail-content { max-width: 78ch; width: 100%; margin-left: auto; margin-right: auto; }
+.writing-detail-title.MuiTypography-root { margin: 14px auto 8px!important; color: #edf3f6; font: 600 34px "Space Grotesk", sans-serif!important; line-height: 1.2; text-align: center; }
+.writing-detail .writing-card-excerpt { text-align: center; }
+.writing-detail .writing-detail-content { margin-top: 20px; font-size: 16px; line-height: 1.85; }
 .writing-back.MuiButton-root { color: #8293a0; font: 11px "DM Mono", monospace; text-transform: none; }
 .writing-back.MuiButton-root:hover { color: var(--green); background: transparent; }
 .writing-empty { display: grid; justify-items: start; gap: 10px; margin-top: 16px; padding: 24px; border: 1px dashed #304652; border-radius: 8px; background: #0e171f; }
