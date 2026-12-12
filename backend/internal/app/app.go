@@ -2,18 +2,22 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/rakeshnoothi/portfolio/internal/config"
+	"github.com/rakeshnoothi/portfolio/internal/db"
 )
 
 type App struct {
 	config *config.Config
 	server *fiber.App
 	logger *slog.Logger
+	db     *db.Connection
 }
 
 func NewApp(ctx context.Context) (*App, error) {
@@ -29,6 +33,17 @@ func NewApp(ctx context.Context) (*App, error) {
 	}))
 	slog.SetDefault(logger)
 
+	dbConfig, err := db.NewConfig()
+	if err != nil {
+		return nil, err
+	}
+
+	database, err := db.Connect(ctx, dbConfig)
+	if err != nil {
+		return nil, err
+	}
+	logger.Info("connected to MongoDB", "database", dbConfig.Database)
+
 	logger.Debug("application configuration loaded",
 		"app_name", appConfig.AppName,
 		"environment", appConfig.AppEnvironment,
@@ -38,19 +53,31 @@ func NewApp(ctx context.Context) (*App, error) {
 		"fiber_write_timeout", appConfig.Fiber.WriteTimeout.String(),
 	)
 
-	server := fiber.New(appConfig.Fiber.Config)
-	server.Get("/", func(c fiber.Ctx) error {
-		return c.SendString("Hello, World!")
-	})
-
 	return &App{
 		config: appConfig,
-		server: server,
+		server: newServer(appConfig),
 		logger: logger,
+		db:     database,
 	}, nil
 }
 
-func (a *App) Run() error {
+func newServer(cfg *config.Config) *fiber.App {
+	server := fiber.New(cfg.Fiber.Config)
+	server.Get("/", func(c fiber.Ctx) error {
+		return c.SendString("Hello, World!")
+	})
+	return server
+}
+
+func (a *App) Run() (runErr error) {
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := a.db.Disconnect(ctx); err != nil {
+			runErr = errors.Join(runErr, err)
+		}
+	}()
+
 	a.logger.Info("starting server",
 		"app_name", a.config.AppName,
 		"environment", a.config.AppEnvironment,

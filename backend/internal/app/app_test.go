@@ -1,22 +1,18 @@
 package app
 
 import (
-	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/rakeshnoothi/portfolio/internal/config"
 )
 
-func TestNewAppRegistersHomeRoute(t *testing.T) {
-	t.Setenv("APP_LEVEL", "info")
+func TestNewServerRegistersHomeRoute(t *testing.T) {
+	server := newServer(&config.Config{})
 
-	application, err := NewApp(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	response, err := application.server.Test(httptest.NewRequest(http.MethodGet, "/", nil))
+	response, err := server.Test(httptest.NewRequest(http.MethodGet, "/", nil))
 	if err != nil {
 		t.Fatal(err)
 	}
