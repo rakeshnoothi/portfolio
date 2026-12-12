@@ -2,16 +2,20 @@ package config
 
 import (
 	"context"
-	"log"
+	"fmt"
+	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/caarlos0/env"
 	"github.com/gofiber/fiber/v3"
 )
 
-type config struct {
+type Config struct {
 	AppName        string `env:"APP_NAME"`
 	AppEnvironment string `env:"APP_ENVIRONMENT"`
+	AppLevel       string `env:"APP_LEVEL" envDefault:"info"`
+	LogLevel       slog.Level
 	Fiber          fiberConfig
 }
 
@@ -25,16 +29,26 @@ type fiberConfig struct {
 	ListenConfig fiber.ListenConfig
 }
 
-func NewConfig(ctx context.Context) *config {
-	var cfg config
-	err := env.Parse(&cfg)
-
-	if err != nil {
-		log.Fatal("Error parsing the environment variables")
+func NewConfig(ctx context.Context) (*Config, error) {
+	var cfg Config
+	if err := env.Parse(&cfg); err != nil {
+		return nil, fmt.Errorf("parse application environment: %w", err)
 	}
 
 	if err := env.Parse(&cfg.Fiber); err != nil {
-		log.Fatal("Error parsing the Fiber environment variables")
+		return nil, fmt.Errorf("parse Fiber environment: %w", err)
+	}
+
+	cfg.AppLevel = strings.ToLower(strings.TrimSpace(cfg.AppLevel))
+	switch cfg.AppLevel {
+	case "debug":
+		cfg.LogLevel = slog.LevelDebug
+	case "info":
+		cfg.LogLevel = slog.LevelInfo
+	case "warn":
+		cfg.LogLevel = slog.LevelWarn
+	default:
+		return nil, fmt.Errorf("invalid APP_LEVEL %q: must be debug, info, or warn", cfg.AppLevel)
 	}
 
 	cfg.Fiber.Config = fiber.Config{
@@ -49,5 +63,5 @@ func NewConfig(ctx context.Context) *config {
 		GracefulContext:   ctx,
 	}
 
-	return &cfg
+	return &cfg, nil
 }

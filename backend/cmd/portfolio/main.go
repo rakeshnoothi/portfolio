@@ -2,36 +2,34 @@ package main
 
 import (
 	"context"
-	"log"
-
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
 
-	"github.com/gofiber/fiber/v3"
 	"github.com/joho/godotenv"
-	"github.com/rakeshnoothi/portfolio/internal/config"
+	"github.com/rakeshnoothi/portfolio/internal/app"
 )
 
 func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+
 	if err := godotenv.Load(); err != nil {
-		log.Fatalf("Error loading the .env file: %v", err)
+		slog.Error("failed to load .env file", "error", err)
+		os.Exit(1)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	// Load environment variables
-	appConfig := config.NewConfig(ctx)
-
-	app := fiber.New(appConfig.Fiber.Config)
-
-	app.Get("/", func(c fiber.Ctx) error {
-		return c.SendString("Hello, World!")
-	})
-
-	if err := app.Listen(appConfig.Fiber.Address, appConfig.Fiber.ListenConfig); err != nil {
-		log.Fatal(err)
+	application, err := app.NewApp(ctx)
+	if err != nil {
+		slog.Error("failed to create app", "error", err)
+		os.Exit(1)
 	}
 
+	if err := application.Run(); err != nil {
+		slog.Error("application failed", "error", err)
+		os.Exit(1)
+	}
 }
