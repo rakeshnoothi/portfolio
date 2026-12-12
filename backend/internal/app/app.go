@@ -3,25 +3,24 @@ package app
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"os"
 	"time"
 
-	"github.com/gofiber/fiber/v3"
 	"github.com/rakeshnoothi/portfolio/internal/config"
 	"github.com/rakeshnoothi/portfolio/internal/db"
+	"github.com/rakeshnoothi/portfolio/internal/server"
 )
 
 type App struct {
 	config *config.Config
-	server *fiber.App
+	server *server.Server
 	logger *slog.Logger
 	db     *db.Connection
 }
 
 func NewApp(ctx context.Context) (*App, error) {
-	appConfig, err := config.NewConfig(ctx)
+	appConfig, err := config.NewConfig()
 	if err != nil {
 		return nil, err
 	}
@@ -32,6 +31,12 @@ func NewApp(ctx context.Context) (*App, error) {
 		Level: level,
 	}))
 	slog.SetDefault(logger)
+
+	httpServer, err := server.New(ctx, appConfig.AppName)
+	if err != nil {
+		return nil, err
+	}
+	fiberConfig := httpServer.Settings()
 
 	dbConfig, err := db.NewConfig()
 	if err != nil {
@@ -47,47 +52,35 @@ func NewApp(ctx context.Context) (*App, error) {
 	logger.Debug("application configuration loaded",
 		"app_name", appConfig.AppName,
 		"environment", appConfig.AppEnvironment,
-		"fiber_address", appConfig.Fiber.Address,
-		"fiber_concurrency", appConfig.Fiber.Concurrency,
-		"fiber_read_timeout", appConfig.Fiber.ReadTimeout.String(),
-		"fiber_write_timeout", appConfig.Fiber.WriteTimeout.String(),
+		"fiber_address", fiberConfig.Address,
+		"fiber_concurrency", fiberConfig.Concurrency,
+		"fiber_read_timeout", fiberConfig.ReadTimeout.String(),
+		"fiber_write_timeout", fiberConfig.WriteTimeout.String(),
 	)
 
 	return &App{
 		config: appConfig,
-		server: newServer(appConfig),
+		server: httpServer,
 		logger: logger,
 		db:     database,
 	}, nil
 }
 
-func newServer(cfg *config.Config) *fiber.App {
-	server := fiber.New(cfg.Fiber.Config)
-	server.Get("/", func(c fiber.Ctx) error {
-		return c.SendString("Hello, World!")
-	})
-	return server
-}
-
-func (a *App) Run() (runErr error) {
-	defer func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		if err := a.db.Disconnect(ctx); err != nil {
-			runErr = errors.Join(runErr, err)
-		}
-	}()
-
+func (a *App) Run() error {
 	a.logger.Info("starting server",
 		"app_name", a.config.AppName,
 		"environment", a.config.AppEnvironment,
-		"address", a.config.Fiber.Address,
+		"address", a.server.Settings().Address,
 	)
 
-	if err := a.server.Listen(a.config.Fiber.Address, a.config.Fiber.ListenConfig); err != nil {
-		return fmt.Errorf("listen: %w", err)
+	serverErr := a.server.Run()
+	if serverErr == nil {
+		a.logger.Info("server shut down")
 	}
 
-	a.logger.Info("server shut down")
-	return nil
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	disconnectErr := a.db.Disconnect(ctx)
+
+	return errors.Join(serverErr, disconnectErr)
 }
